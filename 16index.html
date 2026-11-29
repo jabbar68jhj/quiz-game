@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مسابقه بزرگ میلاد کوثر - مرحله شانزدهم (فینال: ترازوی نور)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (100% Offline, Zero External CDNs or Fonts)
+       ========================================================================= */
+    :root {
+      --bg-deep: #04231c;
+      --bg-mid: #073127;
+      --bg-light: #0a3d31;
+      --gold-100: #fff9e6;
+      --gold-300: #f5c85b;
+      --gold-500: #d4a024;
+      --gold-700: #997010;
+      --gold-900: #5c4004;
+      --pearl: #faf6eb;
+      --success: #34d399;
+      --danger: #f87171;
+      /* Operator Brand Colors */
+      --mci-cyan: #00b4d8;
+      --mci-orange: #ff8c00;
+      --mci-dark: #004e64;
+      --irancell-yellow: #ffcc00;
+      --irancell-dark: #1c1c20;
+      --rightel-bright: #b833d6;
+      --rightel-main: #8e24aa;
+      --rightel-deep: #3b0a4a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Vazirmatn", "IRANSans", Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-light) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--pearl);
+      line-height: 1.6;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       BACKGROUND CANVAS, LIGHT RAYS & CONFETTI CANVAS
+       ========================================================================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 95;
+      pointer-events: none;
+    }
+
+    .ambient-rays {
+      position: fixed;
+      top: -16vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150vw;
+      height: 82vh;
+      z-index: 1;
+      pointer-events: none;
+      background: conic-gradient(
+        from 180deg at 50% 0%,
+        transparent 0deg,
+        rgba(245, 200, 91, 0.08) 14deg,
+        transparent 28deg,
+        rgba(52, 211, 153, 0.06) 44deg,
+        transparent 58deg,
+        rgba(212, 160, 36, 0.09) 74deg,
+        transparent 92deg
+      );
+      filter: blur(22px);
+      animation: raysPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes raysPulse {
+      0% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* =========================================================================
+       FLOATING AUDIO TOGGLE
+       ========================================================================= */
+    .audio-btn {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 85;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(4, 35, 28, 0.9);
+      border: 1px solid rgba(245, 200, 91, 0.48);
+      border-bottom: 3px solid var(--gold-700);
+      color: var(--gold-300);
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease;
+    }
+
+    .audio-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* =========================================================================
+       MAIN SHELL & SCREEN TRANSITIONS
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================================================
+       3D GLASSMORPHIC CARDS & TYPOGRAPHY
+       ========================================================================= */
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(10, 61, 49, 0.88) 0%, rgba(4, 35, 28, 0.96) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 200, 91, 0.36);
+      border-bottom: 4px solid rgba(153, 112, 16, 0.85);
+      border-radius: 24px;
+      padding: 18px 15px;
+      box-shadow:
+        0 20px 42px -14px rgba(0, 0, 0, 0.78),
+        0 6px 0 -2px rgba(92, 64, 4, 0.42),
+        inset 0 1px 0 rgba(255, 249, 230, 0.24);
+    }
+
+    .title-gold {
+      margin: 0;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fffdf2 0%, var(--gold-300) 40%, var(--gold-500) 75%, var(--gold-700) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(92, 64, 4, 0.88))
+              drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(4, 35, 28, 0.9);
+      border: 1px solid rgba(245, 200, 91, 0.48);
+      color: var(--gold-300);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #a7f3d0;
+      margin: 4px 0 4px;
+    }
+
+    .creator-credit {
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(245, 200, 91, 0.82);
+      font-weight: 700;
+    }
+
+    .footer-sign {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: rgba(245, 200, 91, 0.78);
+      font-weight: 700;
+      line-height: 1.65;
+    }
+
+    .text-center { text-align: center; }
+
+    /* =========================================================================
+       SCREEN 1: INTRO, RULES & 15s COUNTDOWN
+       ========================================================================= */
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: rgba(4, 35, 28, 0.72);
+      border: 1px solid rgba(245, 200, 91, 0.22);
+      font-size: 0.76rem;
+      line-height: 1.62;
+      color: rgba(250, 246, 235, 0.92);
+    }
+
+    .rule-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, var(--gold-300), var(--gold-500));
+      color: var(--bg-deep);
+      font-size: 0.74rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .rule-item strong {
+      color: var(--gold-300);
+    }
+
+    .countdown-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 18px;
+      background: rgba(10, 61, 49, 0.8);
+      border: 1.5px solid rgba(245, 200, 91, 0.36);
+      border-bottom: 4px solid rgba(92, 64, 4, 0.7);
+      color: rgba(255, 249, 230, 0.9);
+      font-size: 0.94rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .countdown-fill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(245, 200, 91, 0.25) 0%, rgba(212, 160, 36, 0.55) 100%);
+      transition: width 1s linear;
+      z-index: 0;
+    }
+
+    .countdown-label {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .countdown-btn.ready {
+      background: linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 24%, var(--gold-500) 68%, #b38018 100%);
+      color: var(--bg-deep);
+      border-color: var(--gold-100);
+      border-bottom: 5px solid #7a510c;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(245, 200, 91, 0.55),
+        inset 0 2px 2px rgba(255, 255, 255, 0.85);
+      animation: readyPulse 1.8s ease-in-out infinite;
+    }
+
+    .countdown-btn.ready .countdown-fill {
+      opacity: 0;
+    }
+
+    .countdown-btn.ready:active {
+      transform: translateY(4px);
+      border-bottom-width: 1px;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 200, 91, 0.45); }
+      50% { transform: scale(1.02); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), 0 0 34px rgba(245, 200, 91, 0.78); }
+    }
+
+    /* =========================================================================
+       GENERAL 3D GOLD BUTTONS
+       ========================================================================= */
+    .btn-3d-gold {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 24%, var(--gold-500) 68%, #b38018 100%);
+      color: var(--bg-deep);
+      font-size: 0.94rem;
+      font-weight: 900;
+      border: 1px solid var(--gold-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 5px 0 #7a510c,
+        0 10px 20px rgba(0, 0, 0, 0.55),
+        inset 0 2px 2px rgba(255, 255, 255, 0.8);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.18s ease;
+    }
+
+    .btn-3d-gold:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7a510c, 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-3d-gold.btn-copied {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+      color: #022c22;
+      border-color: #a7f3d0;
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px rgba(16, 185, 129, 0.42);
+    }
+
+    /* =========================================================================
+       SCREEN 2: GAME SCREEN — "ترازوی نور" (BALANCE OF LIGHT)
+       ========================================================================= */
+    .game-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(4, 35, 28, 0.88);
+      border: 1px solid rgba(245, 200, 91, 0.34);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: rgba(245, 200, 91, 0.14);
+      border: 1px solid rgba(245, 200, 91, 0.34);
+      color: var(--gold-300);
+      font-size: 0.78rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 5 Glowing Gem/Star Progress Indicators */
+    .gems-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .gem-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gem-star {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(245, 200, 91, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: rgba(245, 200, 91, 0.35);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gem-item.current .gem-star {
+      border-color: var(--gold-300);
+      color: var(--gold-300);
+      box-shadow: 0 0 12px rgba(245, 200, 91, 0.45);
+      transform: scale(1.08);
+    }
+
+    .gem-item.lit .gem-star {
+      background: radial-gradient(circle at 35% 30%, #fff9e6 0%, #34d399 55%, #059669 100%);
+      border-color: #ffffff;
+      color: #022c22;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.85);
+      transform: scale(1.16);
+    }
+
+    .gem-num {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: rgba(250, 246, 235, 0.65);
+    }
+
+    /* Status Feedback Banner */
+    .status-banner {
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      border: 1.5px solid rgba(245, 200, 91, 0.35);
+      background: rgba(4, 35, 28, 0.72);
+      color: var(--gold-100);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .status-banner.hit {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .status-banner.miss {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    /* Balance of Light Canvas Frame */
+    .arc-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 85%, rgba(13, 74, 58, 0.55) 0%, rgba(3, 22, 17, 0.94) 75%);
+      border: 1.5px solid rgba(245, 200, 91, 0.38);
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.7), 0 10px 24px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    #light-canvas {
+      display: block;
+      width: 100%;
+      height: 245px;
+      touch-action: manipulation;
+    }
+
+    /* Prominent Tactile Action Button */
+    .capture-btn {
+      padding: 17px 20px;
+      font-size: 1.12rem;
+      border-radius: 20px;
+      box-shadow:
+        0 6px 0 #7a510c,
+        0 14px 28px rgba(0, 0, 0, 0.6),
+        0 0 24px rgba(245, 200, 91, 0.4),
+        inset 0 2px 3px rgba(255, 255, 255, 0.88);
+    }
+
+    .capture-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #7a510c, 0 6px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .game-tip {
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(250, 246, 235, 0.72);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       MODAL OVERLAY (GAME WIN -> VAULT CODE 1697)
+       ========================================================================= */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      background: rgba(2, 16, 13, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: fadeOverlay 0.3s ease forwards;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .overlay-modal {
+      width: 100%;
+      max-width: 390px;
+      animation: popModal 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popModal {
+      from { opacity: 0; transform: scale(0.84) translateY(18px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================================
+       SCREEN 3: 3D TREASURE CHEST, "دالی! 🎉" & VIRTUAL NUMERIC KEYPAD
+       ========================================================================= */
+    .chest-plaque {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(10, 61, 49, 0.96) 0%, rgba(4, 35, 28, 0.98) 100%);
+      border: 1.5px solid var(--gold-300);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.58), 0 0 22px rgba(212, 160, 36, 0.34);
+      margin-bottom: 6px;
+    }
+
+    .chest-theater {
+      position: relative;
+      width: 100%;
+      min-height: 205px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 8px;
+    }
+
+    .chest-wrap {
+      position: relative;
+      width: 210px;
+      height: 175px;
+      margin: 0 auto;
+      z-index: 10;
+    }
+
+    .chest-aura {
+      position: absolute;
+      inset: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 200, 91, 0.85) 0%, rgba(212, 160, 36, 0.3) 45%, transparent 72%);
+      opacity: 0;
+      transform: scale(0.45);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .chest-opened .chest-aura {
+      opacity: 1;
+      transform: scale(1.28);
+      animation: auraPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(1.18); opacity: 0.85; }
+      50% { transform: scale(1.34); opacity: 1; }
+    }
+
+    .chest-lid {
+      transform-origin: 110px 82px;
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chest-opened .chest-lid {
+      transform: translateY(-26px) rotate(-22deg) scale(1.03);
+    }
+
+    .chest-lock {
+      transform-origin: 110px 96px;
+      transition: opacity 0.35s ease, transform 0.45s ease;
+    }
+
+    .chest-unlocking .chest-lock {
+      animation: lockSnap 0.45s ease forwards;
+    }
+
+    .chest-opened .chest-lock {
+      opacity: 0;
+      transform: translateY(18px) scale(0.5);
+    }
+
+    @keyframes lockSnap {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      55% { transform: rotate(12deg) scale(1.12); }
+      100% { transform: translateY(16px) scale(0.4); opacity: 0; }
+    }
+
+    .chest-rays {
+      opacity: 0;
+      transform: scaleY(0.15);
+      transform-origin: 110px 90px;
+      transition: opacity 0.6s ease 0.2s, transform 0.65s ease 0.15s;
+    }
+
+    .chest-opened .chest-rays {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    /* Playful "دالی! 🎉" Pop-Out Card */
+    .peekaboo-card {
+      position: absolute;
+      left: 50%;
+      bottom: 58px;
+      width: 235px;
+      transform: translateX(-50%) translateY(40px) scale(0.55);
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0a3d31 0%, #073127 55%, #04231c 100%);
+      border: 2px solid var(--gold-300);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.8), 0 0 32px rgba(245, 200, 91, 0.65);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .peekaboo-card.phase-peek {
+      opacity: 1;
+      z-index: 12;
+      animation: peekCreep 1.15s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes peekCreep {
+      0%   { transform: translateX(-50%) translateY(36px) scale(0.6) rotate(0deg); opacity: 0; }
+      35%  { transform: translateX(-50%) translateY(-18px) scale(0.76) rotate(-4deg); opacity: 1; }
+      68%  { transform: translateX(-50%) translateY(-28px) scale(0.8) rotate(4deg); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(-14px) scale(0.76) rotate(0deg); opacity: 1; }
+    }
+
+    .peekaboo-card.phase-pop {
+      opacity: 1;
+      z-index: 30;
+      animation: popDaali 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popDaali {
+      0%   { transform: translateX(-50%) translateY(-14px) scale(0.76) rotate(0deg); }
+      45%  { transform: translateX(-50%) translateY(-110px) scale(1.12) rotate(-2deg); }
+      75%  { transform: translateX(-50%) translateY(-92px) scale(0.98) rotate(1deg); }
+      100% { transform: translateX(-50%) translateY(-98px) scale(1.04) rotate(0deg); }
+    }
+
+    /* 4-Slot PIN Display */
+    .pin-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .pin-slot {
+      width: 52px;
+      height: 54px;
+      border-radius: 14px;
+      background: rgba(3, 22, 18, 0.94);
+      border: 1.5px solid rgba(245, 200, 91, 0.44);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: rgba(245, 200, 91, 0.35);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.68);
+      transition: all 0.16s ease;
+    }
+
+    .pin-slot.filled {
+      border-color: var(--gold-300);
+      color: var(--gold-100);
+      box-shadow: 0 0 16px rgba(245, 200, 91, 0.48), inset 0 2px 8px rgba(245, 200, 91, 0.22);
+      transform: scale(1.05);
+    }
+
+    /* Built-in 3D Virtual Numeric Keypad */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .keypad-btn {
+      padding: 13px 4px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, rgba(14, 78, 64, 0.95) 0%, rgba(4, 35, 28, 0.98) 100%);
+      border: 1px solid rgba(245, 200, 91, 0.38);
+      border-bottom: 4px solid rgba(153, 112, 16, 0.78);
+      color: var(--gold-100);
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+
+    .keypad-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    .keypad-btn.action-key {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-300);
+    }
+
+    .keypad-btn.unlock-key {
+      background: linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 30%, var(--gold-500) 100%);
+      color: var(--bg-deep);
+      border-color: var(--gold-100);
+      border-bottom-color: var(--gold-900);
+    }
+
+    /* =========================================================================
+       SCREEN 4: SINGLE-OPERATOR REWARD SELECTION (FINALE)
+       ========================================================================= */
+    .choose-notice {
+      margin: 8px 0 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(245, 200, 91, 0.14);
+      border: 1.5px solid rgba(245, 200, 91, 0.55);
+      color: var(--gold-100);
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .operators-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .op-card {
+      position: relative;
+      overflow: hidden;
+      padding: 15px 14px;
+      border-radius: 20px;
+      border: 2px solid rgba(245, 200, 91, 0.5);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.58);
+      transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Hamrah-e-Aval: Turquoise/Blue & Orange */
+    .op-card.op-mci {
+      background: linear-gradient(145deg, rgba(0, 180, 216, 0.36) 0%, rgba(0, 78, 100, 0.94) 55%, rgba(255, 140, 0, 0.24) 100%);
+      border-color: rgba(0, 180, 216, 0.85);
+    }
+
+    /* Irancell: Golden Yellow & Charcoal */
+    .op-card.op-irancell {
+      background: linear-gradient(145deg, rgba(255, 204, 0, 0.28) 0%, rgba(28, 28, 32, 0.96) 55%, rgba(4, 35, 28, 0.96) 100%);
+      border-color: rgba(255, 204, 0, 0.85);
+    }
+
+    /* Rightel: Royal Purple & Gold */
+    .op-card.op-rightel {
+      background: linear-gradient(145deg, rgba(184, 51, 214, 0.38) 0%, rgba(59, 10, 74, 0.94) 55%, rgba(4, 35, 28, 0.96) 100%);
+      border-color: rgba(142, 36, 170, 0.88);
+    }
+
+    .op-card.chosen {
+      border-color: var(--gold-300);
+      box-shadow: 0 0 34px rgba(245, 200, 91, 0.65), 0 16px 32px rgba(0, 0, 0, 0.68);
+      transform: scale(1.015);
+    }
+
+    .op-card.locked-out {
+      opacity: 0.45;
+      filter: grayscale(0.6);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transform: scale(0.98);
+      pointer-events: none;
+    }
+
+    .op-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .op-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .op-mci .op-badge {
+      background: linear-gradient(135deg, var(--mci-cyan), var(--mci-orange));
+      color: #ffffff;
+    }
+
+    .op-irancell .op-badge {
+      background: var(--irancell-yellow);
+      color: var(--irancell-dark);
+    }
+
+    .op-rightel .op-badge {
+      background: linear-gradient(135deg, var(--rightel-bright), var(--rightel-main));
+      color: #ffffff;
+    }
+
+    .op-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold-300);
+      background: rgba(0, 0, 0, 0.38);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 200, 91, 0.32);
+    }
+
+    .ussd-box {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.76rem, 3.8vw, 1.08rem);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 14px 8px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.56);
+      border: 1.5px solid rgba(245, 200, 91, 0.68);
+      color: var(--gold-100);
+      font-weight: 900;
+      text-align: center;
+      user-select: all;
+      -webkit-user-select: all;
+      margin-bottom: 12px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.72);
+      animation: popModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .op-lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: rgba(4, 22, 17, 0.8);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .op-lock-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       UTILITIES, SHAKE & TOAST
+       ========================================================================= */
+    .animate-shake {
+      animation: shakeHard 0.36s ease-in-out;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: rgba(4, 35, 28, 0.96);
+      border: 1.5px solid var(--success);
+      color: #a7f3d0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvas: Twinkling Golden Stars & Particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Ambient Volumetric Light Rays -->
+  <div class="ambient-rays"></div>
+
+  <!-- Full-Screen Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Sound Toggle Button -->
+  <button id="audio-toggle" class="audio-btn" type="button" aria-label="تغییر وضعیت صدا" title="قطع / وصل صدا">
+    🔊
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">کپی شد! سریع در شماره‌گیر بچسبانید ✓</div>
+
+  <!-- Main Mobile-First Container -->
+  <main class="app-shell">
+
+    <!-- =====================================================================
+         SCREEN 1: INTRO / RULES (مرحله شانزدهم — فینال)
+         ===================================================================== -->
+    <section id="screen-intro" class="screen active">
+      <div class="glass-card">
+        <div class="text-center">
+          <div class="pill-badge" style="margin-bottom:8px;">
+            <span>مرحله ۱۶ (فینال مسابقه) ✨</span>
+          </div>
+          <h1 class="title-gold" style="font-size:1.72rem;line-height:1.3;">
+            مسابقه بزرگ میلاد کوثر
+          </h1>
+          <div class="subtitle">چالش پایانی: ترازوی نور</div>
+          <div class="creator-credit">کاری از جبار غریب | کانال استوری مذهبی</div>
+        </div>
+
+        <div class="rules-list">
+          <div class="rule-item">
+            <span class="rule-num">۱</span>
+            <div>یک <strong>گوی نورانی</strong> روی قوس طلایی ترازوی نور در حرکت است.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">۲</span>
+            <div>باید <strong>۵ دور پشت‌سرهم</strong>، دقیقاً زمانی که گوی وارد <strong>ناحیه سبز درخشان وسط</strong> می‌شود، دکمه «ثبت نور» (یا صفحه) را لمس کنید.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">۳</span>
+            <div>در هر دور سرعت حرکت بیشتر و ناحیه سبز کوچک‌تر می‌شود؛ با یک خطا، شمارش از دور اول شروع می‌شود!</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">۴</span>
+            <div>پس از موفقیت در هر ۵ دور، <strong>رمز صندوقچه فینال</strong> به شما داده می‌شود.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">۵</span>
+            <div>جایزه این مرحله: انتخاب یکی از <strong>سه کارت شارژ</strong> (همراه اول، ایرانسل یا رایتل)؛ پس از انتخاب یک اپراتور، دو گزینه دیگر قفل می‌شوند.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">۶</span>
+            <div><strong>نکته مهم:</strong> کد شارژ به صورت کامل کپی می‌شود؛ کافی است آن را مستقیم در شماره‌گیر گوشی بچسبانید و تماس را بزنید.</div>
+          </div>
+        </div>
+
+        <button id="start-btn" type="button" class="countdown-btn" disabled>
+          <div id="countdown-fill" class="countdown-fill"></div>
+          <span id="countdown-label" class="countdown-label">شروع مرحله پایانی (۱۵ ثانیه...)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: GAME SCREEN — "ترازوی نور" (BALANCE OF LIGHT)
+         ===================================================================== -->
+    <section id="screen-game" class="screen">
+      <div class="glass-card" style="padding:14px 12px;">
+        <!-- Top HUD -->
+        <div class="game-hud">
+          <div class="hud-row">
+            <span class="hud-chip">⚖️ فینال: ترازوی نور</span>
+            <span class="hud-chip">⏱ <span id="timer-val">۰۰:۰۰</span></span>
+          </div>
+          <div id="gems-row" class="gems-row"></div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="status-banner" class="status-banner">
+          دور ۱ از ۵ — وقتی گوی وارد ناحیه سبز شد ضربه بزنید!
+        </div>
+
+        <!-- High-DPI Interactive Balance of Light Canvas -->
+        <div id="arc-frame" class="arc-frame">
+          <canvas id="light-canvas"></canvas>
+        </div>
+
+        <!-- Tactile 3D Golden Action Button -->
+        <button id="capture-btn" type="button" class="btn-3d-gold capture-btn">
+          <span>ثبت نور ✨</span>
+        </button>
+
+        <div class="game-tip">می‌توانید روی دکمه بالا، صفحه قوس یا کلید Space بزنید</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 3: 3D TREASURE CHEST & BUILT-IN VIRTUAL KEYPAD
+         ===================================================================== -->
+    <section id="screen-chest" class="screen">
+      <div class="glass-card text-center">
+        <div class="pill-badge" style="margin-bottom:8px;border-color:rgba(245,200,91,0.6);color:var(--gold-300);">
+          <span>🔑 رمز صندوقچه فینال:</span>
+          <strong style="font-size:1.05rem;">۱۶۹۷</strong>
+        </div>
+
+        <div class="chest-theater">
+          <!-- Plaque -->
+          <div class="chest-plaque">
+            <span style="font-size:0.78rem;font-weight:900;color:#fff9e6;">صندوقچه ویژه فینال | انتخاب ۳ اپراتوره</span>
+          </div>
+
+          <!-- Playful "دالی! 🎉" Pop-Out Card -->
+          <div id="peekaboo-card" class="peekaboo-card">
+            <div style="font-size:0.96rem;font-weight:900;color:var(--gold-300);margin-bottom:3px;">دالی! 🎉</div>
+            <div style="font-size:0.84rem;font-weight:900;color:#ffffff;">صندوقچه فینال باز شد!</div>
+          </div>
+
+          <!-- 3D Ornate Golden & Emerald Treasure Chest SVG -->
+          <div id="chest-visual" class="chest-wrap">
+            <div class="chest-aura"></div>
+            <svg viewBox="0 0 220 185" style="width:100%;height:100%;filter:drop-shadow(0 18px 22px rgba(0,0,0,0.72));">
+              <defs>
+                <linearGradient id="cWood" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0f5c4c"/>
+                  <stop offset="55%" stop-color="#073127"/>
+                  <stop offset="100%" stop-color="#021410"/>
+                </linearGradient>
+                <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff9e6"/>
+                  <stop offset="40%" stop-color="#f5c85b"/>
+                  <stop offset="75%" stop-color="#d4a024"/>
+                  <stop offset="100%" stop-color="#8c640c"/>
+                </linearGradient>
+                <linearGradient id="cBeam" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#f5c85b" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#fff9e6" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <g class="chest-rays">
+                <polygon points="48,90 172,90 206,8 14,8" fill="url(#cBeam)" opacity="0.72"/>
+                <circle cx="72" cy="30" r="3.5" fill="#00b4d8"/>
+                <circle cx="110" cy="14" r="4.5" fill="#ffcc00"/>
+                <circle cx="148" cy="28" r="3.5" fill="#e879f9"/>
+              </g>
+
+              <rect x="30" y="84" width="160" height="78" rx="14" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="4.5"/>
+              <rect x="54" y="86" width="14" height="74" fill="url(#cGold)" opacity="0.92"/>
+              <rect x="152" y="86" width="14" height="74" fill="url(#cGold)" opacity="0.92"/>
+              <circle cx="42" cy="148" r="3.5" fill="#f5c85b"/>
+              <circle cx="178" cy="148" r="3.5" fill="#f5c85b"/>
+
+              <g class="chest-lid">
+                <path d="M26 86 C26 42, 194 42, 194 86 Z" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="4.5"/>
+                <path d="M54 55 L68 55 L68 84 L54 84 Z" fill="url(#cGold)" opacity="0.92"/>
+                <path d="M152 55 L166 55 L166 84 L152 84 Z" fill="url(#cGold)" opacity="0.92"/>
+                <rect x="23" y="78" width="174" height="11" rx="5" fill="url(#cGold)"/>
+              </g>
+
+              <g class="chest-lock">
+                <path d="M97 80 V69 C97 60, 123 60, 123 69 V80" fill="none" stroke="url(#cGold)" stroke-width="5.2" stroke-linecap="round"/>
+                <rect x="90" y="78" width="40" height="40" rx="10" fill="url(#cGold)" stroke="#04231c" stroke-width="2.5"/>
+                <circle cx="110" cy="94" r="5" fill="#04231c"/>
+                <rect x="107.5" y="97" width="5" height="10" rx="2" fill="#04231c"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Built-in 3D Virtual Numeric Keypad -->
+        <div id="keypad-wrap" style="transition:opacity 0.4s ease;">
+          <div style="font-size:0.78rem;color:rgba(250,246,235,0.88);margin-top:2px;">
+            رمز ۴ رقمی را با صفحه‌کلید زیر وارد کنید:
+          </div>
+
+          <div id="pin-slots" dir="ltr" class="pin-slots" aria-label="نمایش رمز واردشده">
+            <div class="pin-slot" id="slot-0">_</div>
+            <div class="pin-slot" id="slot-1">_</div>
+            <div class="pin-slot" id="slot-2">_</div>
+            <div class="pin-slot" id="slot-3">_</div>
+          </div>
+
+          <div id="pin-err" style="display:none;font-size:0.78rem;color:#fca5a5;font-weight:800;margin-bottom:10px;"></div>
+
+          <div dir="ltr" class="keypad-grid" id="keypad-grid">
+            <button type="button" class="keypad-btn" data-key="1">۱</button>
+            <button type="button" class="keypad-btn" data-key="2">۲</button>
+            <button type="button" class="keypad-btn" data-key="3">۳</button>
+            <button type="button" class="keypad-btn" data-key="4">۴</button>
+            <button type="button" class="keypad-btn" data-key="5">۵</button>
+            <button type="button" class="keypad-btn" data-key="6">۶</button>
+            <button type="button" class="keypad-btn" data-key="7">۷</button>
+            <button type="button" class="keypad-btn" data-key="8">۸</button>
+            <button type="button" class="keypad-btn" data-key="9">۹</button>
+            <button type="button" class="keypad-btn action-key" data-action="backspace">پاک کردن ⌫</button>
+            <button type="button" class="keypad-btn" data-key="0">۰</button>
+            <button type="button" class="keypad-btn action-key unlock-key" data-action="unlock">باز کردن 🔓</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 4: PRIZE SELECTION SCREEN (3-OPERATOR SINGLE-CHOICE)
+         ===================================================================== -->
+    <section id="screen-prize" class="screen">
+      <div class="glass-card text-center">
+        <div class="pill-badge" style="margin-bottom:6px;border-color:var(--gold-300);color:#fff9e6;">
+          🏆 فینال مسابقه بزرگ میلاد کوثر
+        </div>
+        <h2 class="title-gold" style="font-size:1.25rem;line-height:1.45;">
+          دالی! 🎉 تبریک بابت فتح مرحله پایانی مسابقه میلاد کوثر!
+        </h2>
+        <div id="choose-notice" class="choose-notice">
+          اپراتور خود را انتخاب کنید (فقط یک انتخاب دارید؛ با انتخاب یک اپراتور، دو گزینه دیگر قفل می‌شوند):
+        </div>
+
+        <div id="operators-stack" class="operators-stack"></div>
+
+        <div class="footer-sign">
+          سپاس از همراهی شما در مسابقه بزرگ میلاد کوثر 🌸<br/>
+          کاری از جبار غریب (کانال استوری مذهبی)
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Victory Modal Mount -->
+  <div id="overlay-root"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURATION & CONSTANTS (Stage 16 — Finale: Balance of Light)
+     * Always starts fresh on every page load (no localStorage persistence).
+     * =========================================================================
+     */
+    const CONFIG = {
+      COUNTDOWN_SECONDS: 15,
+      VAULT_CODE: "1697",
+      // 5 Progressive Difficulty Rounds (speed in rad/s, targetHalfAngle in radians)
+      ROUNDS: [
+        { speed: 1.65, targetHalf: 0.27 }, // Round 1: Comfortable & wide
+        { speed: 2.05, targetHalf: 0.22 }, // Round 2: Slightly faster & narrower
+        { speed: 2.45, targetHalf: 0.175 }, // Round 3: Medium-fast
+        { speed: 2.90, targetHalf: 0.14 }, // Round 4: Fast & narrow
+        { speed: 3.35, targetHalf: 0.11 }  // Round 5: Final challenging & fair
+      ],
+      OPERATORS: [
+        {
+          id: "mci",
+          name: "همراه اول",
+          cssClass: "op-mci",
+          code: "*140*#684903322364547#"
+        },
+        {
+          id: "irancell",
+          name: "ایرانسل",
+          cssClass: "op-irancell",
+          code: "*141*0738489635816841#"
+        },
+        {
+          id: "rightel",
+          name: "رایتل",
+          cssClass: "op-rightel",
+          code: "*141*9935765293223294#"
+        }
+      ]
+    };
+
+    const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+    function toFaDigits(val) {
+      return String(val).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const mm = m < 10 ? "0" + m : String(m);
+      const ss = s < 10 ? "0" + s : String(s);
+      return toFaDigits(`${mm}:${ss}`);
+    }
+
+    function normalizeKeyDigit(key) {
+      if (key >= "0" && key <= "9") return key;
+      const faIdx = "۰۱۲۳۴۵۶۷۸۹".indexOf(key);
+      if (faIdx !== -1) return String(faIdx);
+      const arIdx = "٠١٢٣٤٥٦٧٨٩".indexOf(key);
+      if (arIdx !== -1) return String(arIdx);
+      return null;
+    }
+
+    /**
+     * =========================================================================
+     * BUILT-IN WEB AUDIO API ENGINE (Festive Ambient Melody + All SFX)
+     * =========================================================================
+     */
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      masterGain: null,
+      bgmStarted: false,
+      bgmStep: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+            this.masterGain.connect(this.ctx.destination);
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        const btn = document.getElementById("audio-toggle");
+        if (btn) btn.textContent = this.muted ? "🔇" : "🔊";
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.06);
+        }
+        if (!this.muted) {
+          this.init();
+          this.playSFX("click");
+        }
+      },
+
+      startBGM() {
+        if (this.bgmStarted) return;
+        this.init();
+        if (!this.ctx || !this.masterGain) return;
+        this.bgmStarted = true;
+
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        const pattern = [0, 2, 3, 5, 4, 3, 2, 1, 0, 3, 5, 7, 5, 4, 2, 0];
+
+        const tick = () => {
+          if (!this.muted && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            const freq = scale[pattern[this.bgmStep % pattern.length]];
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.022, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 1.1);
+
+            if (this.bgmStep % 4 === 0) {
+              const pad = this.ctx.createOscillator();
+              const padGain = this.ctx.createGain();
+              pad.type = "sine";
+              pad.frequency.setValueAtTime(freq * 0.5, now);
+              padGain.gain.setValueAtTime(0.0001, now);
+              padGain.gain.linearRampToValueAtTime(0.016, now + 0.45);
+              padGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+              pad.connect(padGain);
+              padGain.connect(this.masterGain);
+              pad.start(now);
+              pad.stop(now + 2.6);
+            }
+          }
+          this.bgmStep++;
+        };
+
+        tick();
+        setInterval(tick, 740);
+      },
+
+      playHit(roundIndex) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx || !this.masterGain) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const baseFreqs = [523.25, 587.33, 659.25, 783.99, 1046.5];
+          const root = baseFreqs[Math.min(roundIndex, baseFreqs.length - 1)];
+
+          [root, root * 1.25, root * 1.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.045);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.045);
+            gain.gain.linearRampToValueAtTime(0.11, now + i * 0.045 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.34);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.36);
+          });
+        } catch (e) {}
+      },
+
+      playSFX(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx || !this.masterGain) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const dest = this.masterGain;
+
+          if (type === "miss") {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(68, now + 0.18);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === "click") {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === "keypad") {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(510 + Math.random() * 140, now);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.075);
+          } else if (type === "error") {
+            [210, 155].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(f, now + i * 0.11);
+              gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+              gain.gain.linearRampToValueAtTime(0.085, now + i * 0.11 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.18);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.11);
+              osc.stop(now + i * 0.11 + 0.2);
+            });
+          } else if (type === "fanfare") {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(f, now + i * 0.08);
+              gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+              gain.gain.linearRampToValueAtTime(0.13, now + i * 0.08 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.44);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.08);
+              osc.stop(now + i * 0.08 + 0.46);
+            });
+          } else if (type === "unlock") {
+            [880, 1174.66, 1567.98].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now + i * 0.06);
+              gain.gain.setValueAtTime(0.11, now + i * 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.28);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.06);
+              osc.stop(now + i * 0.06 + 0.3);
+            });
+          } else if (type === "peek") {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.65);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.085, now + 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.75);
+          } else if (type === "daali") {
+            const pop = this.ctx.createOscillator();
+            const popGain = this.ctx.createGain();
+            pop.type = "sine";
+            pop.frequency.setValueAtTime(420, now);
+            pop.frequency.exponentialRampToValueAtTime(1280, now + 0.1);
+            popGain.gain.setValueAtTime(0.15, now);
+            popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+            pop.connect(popGain);
+            popGain.connect(dest);
+            pop.start(now);
+            pop.stop(now + 0.15);
+            this.playSFX("fanfare");
+          } else if (type === "copy") {
+            [659.25, 987.77].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now + i * 0.07);
+              gain.gain.setValueAtTime(0.11, now + i * 0.07);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.22);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.07);
+              osc.stop(now + i * 0.07 + 0.24);
+            });
+          }
+        } catch (e) {}
+      }
+    };
+
+    document.getElementById("audio-toggle").addEventListener("click", () => AudioEngine.toggleMute());
+
+    /**
+     * =========================================================================
+     * BACKGROUND CANVAS (Twinkling Golden Stars & Particles)
+     * =========================================================================
+     */
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let bgW = 0, bgH = 0;
+    const bgParticles = [];
+
+    function resizeBg() {
+      bgW = bgCanvas.width = window.innerWidth;
+      bgH = bgCanvas.height = window.innerHeight;
+    }
+
+    function createBgParticle(randomY) {
+      return {
+        x: Math.random() * bgW,
+        y: randomY ? Math.random() * bgH : bgH + 12,
+        r: Math.random() * 2.6 + 1,
+        vy: -(Math.random() * 0.24 + 0.07),
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.03 + 0.015
+      };
+    }
+
+    function initBgParticles() {
+      bgParticles.length = 0;
+      for (let i = 0; i < 55; i++) bgParticles.push(createBgParticle(true));
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      for (let i = 0; i < bgParticles.length; i++) {
+        const p = bgParticles[i];
+        p.y += p.vy;
+        p.phase += p.speed;
+        if (p.y < -12) {
+          bgParticles[i] = createBgParticle(false);
+          continue;
+        }
+        const alpha = 0.2 + (Math.sin(p.phase) * 0.5 + 0.5) * 0.58;
+        bgCtx.fillStyle = `rgba(245, 200, 91, ${alpha})`;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      requestAnimationFrame(animateBg);
+    }
+
+    /**
+     * =========================================================================
+     * CONFETTI ENGINE
+     * =========================================================================
+     */
+    const confCanvas = document.getElementById("confetti-canvas");
+    const confCtx = confCanvas.getContext("2d");
+    let confetti = [];
+    let confRunning = false;
+
+    function resizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(x, y, count = 95) {
+      const colors = ["#fff9e6", "#f5c85b", "#d4a024", "#00b4d8", "#ffcc00", "#8e24aa", "#34d399"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 10 + 3;
+        confetti.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+      if (!confRunning) {
+        confRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      confetti = confetti.filter((p) => p.life > 0.02);
+
+      for (const p of confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24;
+        p.rot += p.vRot;
+        p.life -= 0.013;
+
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate((p.rot * Math.PI) / 180);
+        confCtx.globalAlpha = Math.max(0, p.life);
+        confCtx.fillStyle = p.color;
+        confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+        confCtx.restore();
+      }
+
+      if (confetti.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confRunning = false;
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * TOAST & CLIPBOARD HELPER
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    /**
+     * =========================================================================
+     * SCREEN ROUTER
+     * =========================================================================
+     */
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+    }
+
+    /**
+     * =========================================================================
+     * SCREEN 1: 15-SECOND COUNTDOWN
+     * =========================================================================
+     */
+    function initIntroCountdown() {
+      let remaining = CONFIG.COUNTDOWN_SECONDS;
+      const btn = document.getElementById("start-btn");
+      const fill = document.getElementById("countdown-fill");
+      const label = document.getElementById("countdown-label");
+
+      requestAnimationFrame(() => {
+        if (fill) fill.style.width = `${(1 / CONFIG.COUNTDOWN_SECONDS) * 100}%`;
+      });
+
+      const timer = setInterval(() => {
+        remaining -= 1;
+        const elapsed = CONFIG.COUNTDOWN_SECONDS - remaining;
+        if (fill) {
+          fill.style.width = `${Math.min(100, ((elapsed + 1) / CONFIG.COUNTDOWN_SECONDS) * 100)}%`;
+        }
+
+        if (remaining > 0) {
+          label.textContent = `شروع مرحله پایانی (${toFaDigits(remaining)} ثانیه...)`;
+        } else {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.classList.add("ready");
+          label.textContent = "ورود به چالش ترازوی نور ✨";
+        }
+      }, 1000);
+
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        AudioEngine.init();
+        AudioEngine.startBGM();
+        AudioEngine.playSFX("click");
+
+        const rect = btn.getBoundingClientRect();
+        launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 50);
+
+        setTimeout(() => {
+          showScreen("screen-game");
+          requestAnimationFrame(() => BalanceGame.start());
+        }, 180);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * SCREEN 2: "ترازوی نور" (BALANCE OF LIGHT) — DELTA-TIME ARC TIMING GAME
+     * =========================================================================
+     */
+    const BalanceGame = {
+      canvas: null,
+      ctx: null,
+      w: 360,
+      h: 245,
+      round: 0,           // 0 to 4
+      maxAngle: 1.12,     // +/- ~64 degrees from top center
+      angle: -1.12,       // current angle relative to top-center (0 = top center)
+      direction: 1,       // +1 right, -1 left
+      trail: [],
+      particles: [],
+      running: false,
+      paused: false,
+      won: false,
+      flashColor: null,
+      flashAlpha: 0,
+      lastTime: 0,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      animFrame: null,
+      controlsBound: false,
+
+      start() {
+        this.canvas = document.getElementById("light-canvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.round = 0;
+        this.angle = -this.maxAngle;
+        this.direction = 1;
+        this.trail = [];
+        this.particles = [];
+        this.running = true;
+        this.paused = false;
+        this.won = false;
+        this.flashAlpha = 0;
+        this.elapsedSeconds = 0;
+
+        this.resize();
+        this.renderGems();
+        this.setBanner(`دور ۱ از ۵ — وقتی گوی وارد ناحیه سبز شد ضربه بزنید!`, "");
+        this.bindControls();
+
+        document.getElementById("timer-val").textContent = formatTime(0);
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          if (!this.won) {
+            this.elapsedSeconds += 1;
+            document.getElementById("timer-val").textContent = formatTime(this.elapsedSeconds);
+          }
+        }, 1000);
+
+        this.lastTime = performance.now();
+        if (this.animFrame) cancelAnimationFrame(this.animFrame);
+        this.loop(this.lastTime);
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.getBoundingClientRect();
+        this.w = Math.max(260, Math.floor(rect.width || 360));
+        this.h = 245;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.w * dpr;
+        this.canvas.height = this.h * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      renderGems() {
+        const row = document.getElementById("gems-row");
+        if (!row) return;
+        row.innerHTML = Array.from({ length: 5 }, (_, i) => {
+          const lit = i < this.round ? "lit" : "";
+          const cur = i === this.round && !this.won ? "current" : "";
+          return `
+            <div class="gem-item ${lit} ${cur}">
+              <div class="gem-star">${i < this.round ? "★" : "✦"}</div>
+              <span class="gem-num">دور ${toFaDigits(i + 1)}</span>
+            </div>
+          `;
+        }).join("");
+      },
+
+      setBanner(text, cls) {
+        const el = document.getElementById("status-banner");
+        if (!el) return;
+        el.className = `status-banner ${cls}`;
+        el.textContent = text;
+      },
+
+      bindControls() {
+        if (this.controlsBound) return;
+        this.controlsBound = true;
+
+        const capBtn = document.getElementById("capture-btn");
+        const arcFrame = document.getElementById("arc-frame");
+
+        capBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          this.handleTap();
+        });
+
+        arcFrame.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          this.handleTap();
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.code === "Space" && this.running && !this.won) {
+            e.preventDefault();
+            this.handleTap();
+          }
+        });
+      },
+
+      getArcGeometry() {
+        const cx = this.w / 2;
+        const cy = this.h - 26;
+        const radius = Math.min(this.w * 0.42, this.h - 62);
+        return { cx, cy, radius };
+      },
+
+      spawnParticles(x, y, colors, count = 24) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = Math.random() * 4.5 + 1.5;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: Math.random() * 3.8 + 1.8,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+      },
+
+      handleTap() {
+        if (!this.running || this.paused || this.won) return;
+
+        const cfg = CONFIG.ROUNDS[this.round];
+        const { cx, cy, radius } = this.getArcGeometry();
+        const canvasAngle = -Math.PI / 2 + this.angle;
+        const orbX = cx + Math.cos(canvasAngle) * radius;
+        const orbY = cy + Math.sin(canvasAngle) * radius;
+
+        // Slight visual forgiveness (+0.025 rad) so edge touches feel fair
+        const isHit = Math.abs(this.angle) <= cfg.targetHalf + 0.025;
+
+        if (isHit) {
+          AudioEngine.playHit(this.round);
+          this.spawnParticles(orbX, orbY, ["#fff9e6", "#f5c85b", "#34d399", "#6ee7b7"], 30);
+          this.flashColor = "rgba(52, 211, 153, 0.35)";
+          this.flashAlpha = 1;
+
+          const praises = ["آفرین! ✨", "دقیق! 🌟", "فوق‌العاده! ✨", "عالی بود! 🌟", "بی‌نظیر! 🏆"];
+          this.round += 1;
+          this.renderGems();
+
+          if (this.round >= CONFIG.ROUNDS.length) {
+            this.handleWin();
+          } else {
+            this.setBanner(`${praises[this.round - 1]} آماده دور ${toFaDigits(this.round + 1)} از ۵`, "hit");
+            // Brief 260ms pause before next faster round continues
+            this.paused = true;
+            setTimeout(() => {
+              if (!this.won) {
+                this.paused = false;
+                this.setBanner(`دور ${toFaDigits(this.round + 1)} از ۵ — تمرکز کنید!`, "");
+              }
+            }, 420);
+          }
+        } else {
+          // MISS: gentle red flash & shake, reset streak to Round 1 cleanly after 650ms
+          AudioEngine.playSFX("miss");
+          this.spawnParticles(orbX, orbY, ["#f87171", "#fca5a5"], 14);
+          this.flashColor = "rgba(248, 113, 113, 0.35)";
+          this.flashAlpha = 1;
+          this.paused = true;
+
+          const frame = document.getElementById("arc-frame");
+          if (frame) {
+            frame.classList.remove("animate-shake");
+            void frame.offsetWidth;
+            frame.classList.add("animate-shake");
+          }
+
+          this.setBanner("خطا! تمرکز کن و دوباره از دور ۱ شروع کن", "miss");
+
+          setTimeout(() => {
+            if (!this.won) {
+              this.round = 0;
+              this.angle = -this.maxAngle;
+              this.direction = 1;
+              this.trail = [];
+              this.paused = false;
+              this.renderGems();
+              this.setBanner("دور ۱ از ۵ — وقتی گوی وارد ناحیه سبز شد ضربه بزنید!", "");
+            }
+          }, 650);
+        }
+      },
+
+      handleWin() {
+        this.won = true;
+        this.paused = true;
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+
+        this.setBanner("🏆 تبریک! هر ۵ دور ترازوی نور با موفقیت ثبت شد!", "hit");
+        AudioEngine.playSFX("fanfare");
+        launchConfetti(window.innerWidth / 2, window.innerHeight * 0.38, 150);
+
+        setTimeout(() => {
+          const root = document.getElementById("overlay-root");
+          root.innerHTML = `
+            <div class="overlay-backdrop">
+              <div class="overlay-modal glass-card text-center" style="border-color:rgba(245,200,91,0.88);">
+                <div style="width:68px;height:68px;margin:0 auto 10px;border-radius:50%;background:rgba(16,185,129,0.2);border:1.5px solid #34d399;display:flex;align-items:center;justify-content:center;font-size:2.1rem;">
+                  🏆
+                </div>
+                <h2 class="title-gold" style="font-size:1.38rem;line-height:1.4;margin-bottom:6px;">
+                  تبریک! چالش پایانی را با موفقیت فتح کردید 🎉
+                </h2>
+                <p style="font-size:0.82rem;color:rgba(250,246,235,0.9);margin:0 0 14px;">
+                  زمان شما: <strong>${formatTime(this.elapsedSeconds)}</strong><br/>
+                  رمز ۴ رقمی صندوقچه فینال:
+                </p>
+
+                <div style="padding:14px;border-radius:16px;background:rgba(4,35,28,0.94);border:1.5px solid rgba(245,200,91,0.72);margin-bottom:16px;">
+                  <div style="font-size:1.25rem;font-weight:900;color:#f5c85b;margin-bottom:2px;">
+                    ${toFaDigits(CONFIG.VAULT_CODE)}
+                  </div>
+                  <div dir="ltr" style="font-family:monospace;font-size:2.1rem;font-weight:900;letter-spacing:0.4em;color:#d4a024;">
+                    ${CONFIG.VAULT_CODE}
+                  </div>
+                </div>
+
+                <button type="button" class="btn-3d-gold" id="go-chest-btn">
+                  <span>باز کردن صندوقچه فینال 🔓</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById("go-chest-btn").addEventListener("click", () => {
+            AudioEngine.playSFX("click");
+            root.innerHTML = "";
+            this.running = false;
+            showScreen("screen-chest");
+          });
+        }, 550);
+      },
+
+      loop(now) {
+        if (!this.running) return;
+        const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+        this.lastTime = now;
+
+        if (!this.paused && !this.won) {
+          const cfg = CONFIG.ROUNDS[this.round];
+          this.angle += this.direction * cfg.speed * dt;
+          if (this.angle >= this.maxAngle) {
+            this.angle = this.maxAngle;
+            this.direction = -1;
+          } else if (this.angle <= -this.maxAngle) {
+            this.angle = -this.maxAngle;
+            this.direction = 1;
+          }
+
+          this.trail.push(this.angle);
+          if (this.trail.length > 14) this.trail.shift();
+        }
+
+        if (this.flashAlpha > 0) {
+          this.flashAlpha = Math.max(0, this.flashAlpha - dt * 2.6);
+        }
+
+        this.draw();
+        this.animFrame = requestAnimationFrame((t) => this.loop(t));
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        const { cx, cy, radius } = this.getArcGeometry();
+        const cfg = CONFIG.ROUNDS[Math.min(this.round, CONFIG.ROUNDS.length - 1)];
+
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        // Flash feedback overlay
+        if (this.flashAlpha > 0 && this.flashColor) {
+          ctx.save();
+          ctx.globalAlpha = this.flashAlpha;
+          ctx.fillStyle = this.flashColor;
+          ctx.fillRect(0, 0, this.w, this.h);
+          ctx.restore();
+        }
+
+        const startArc = -Math.PI / 2 - this.maxAngle;
+        const endArc = -Math.PI / 2 + this.maxAngle;
+
+        // 1. Subtle decorative outer filigree arc
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 200, 91, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 7]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 16, startArc, endArc);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Ornate base golden arch track
+        ctx.save();
+        ctx.strokeStyle = "rgba(212, 160, 36, 0.28)";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startArc, endArc);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(245, 200, 91, 0.72)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startArc, endArc);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Glowing Emerald-Green Target Zone at Top Center
+        const targetStart = -Math.PI / 2 - cfg.targetHalf;
+        const targetEnd = -Math.PI / 2 + cfg.targetHalf;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(52, 211, 153, 0.9)";
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 20;
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, targetStart, targetEnd);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#a7f3d0";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, targetStart, targetEnd);
+        ctx.stroke();
+        ctx.restore();
+
+        // Golden border ticks on target zone edges
+        [targetStart, targetEnd].forEach((ang) => {
+          const x1 = cx + Math.cos(ang) * (radius - 13);
+          const y1 = cy + Math.sin(ang) * (radius - 13);
+          const x2 = cx + Math.cos(ang) * (radius + 13);
+          const y2 = cy + Math.sin(ang) * (radius + 13);
+          ctx.strokeStyle = "#fff9e6";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        });
+
+        // Glowing golden endpoints
+        [startArc, endArc].forEach((ang) => {
+          const ex = cx + Math.cos(ang) * radius;
+          const ey = cy + Math.sin(ang) * radius;
+          ctx.fillStyle = "#f5c85b";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Center balance pivot & vertical pointer ray
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 200, 91, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, cy - radius + 14);
+        ctx.stroke();
+
+        ctx.fillStyle = "#d4a024";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 4. Luminous Orb Trail
+        for (let i = 0; i < this.trail.length; i++) {
+          const ratio = (i + 1) / this.trail.length;
+          const a = -Math.PI / 2 + this.trail[i];
+          const tx = cx + Math.cos(a) * radius;
+          const ty = cy + Math.sin(a) * radius;
+          ctx.fillStyle = `rgba(245, 200, 91, ${ratio * 0.32})`;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 5 + ratio * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Radiant Golden Orb
+        const orbAng = -Math.PI / 2 + this.angle;
+        const ox = cx + Math.cos(orbAng) * radius;
+        const oy = cy + Math.sin(orbAng) * radius;
+
+        const orbGlow = ctx.createRadialGradient(ox, oy, 2, ox, oy, 26);
+        orbGlow.addColorStop(0, "#ffffff");
+        orbGlow.addColorStop(0.35, "#fff3b0");
+        orbGlow.addColorStop(0.7, "rgba(245, 200, 91, 0.65)");
+        orbGlow.addColorStop(1, "rgba(245, 200, 91, 0)");
+        ctx.fillStyle = orbGlow;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fffdf2";
+        ctx.beginPath();
+        ctx.arc(ox, oy, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 6. Burst Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.035;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * SCREEN 3: 3D TREASURE CHEST & BUILT-IN VIRTUAL NUMERIC KEYPAD
+     * =========================================================================
+     */
+    let enteredPin = "";
+    let isUnlocking = false;
+
+    function syncPinSlots() {
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        if (!slot) continue;
+        if (enteredPin[i]) {
+          slot.textContent = toFaDigits(enteredPin[i]);
+          slot.classList.add("filled");
+        } else {
+          slot.textContent = "_";
+          slot.classList.remove("filled");
+        }
+      }
+    }
+
+    function verifyVaultPin() {
+      if (isUnlocking) return;
+
+      if (enteredPin === CONFIG.VAULT_CODE) {
+        isUnlocking = true;
+
+        const chest = document.getElementById("chest-visual");
+        const peek = document.getElementById("peekaboo-card");
+        const keypad = document.getElementById("keypad-wrap");
+
+        AudioEngine.playSFX("unlock");
+        if (chest) chest.classList.add("chest-unlocking");
+        if (keypad) {
+          keypad.style.opacity = "0";
+          keypad.style.pointerEvents = "none";
+        }
+
+        // 1. Chest lid opens + golden light rays + confetti
+        setTimeout(() => {
+          if (chest) {
+            chest.classList.remove("chest-unlocking");
+            chest.classList.add("chest-opened");
+          }
+          launchConfetti(window.innerWidth / 2, window.innerHeight * 0.4, 90);
+        }, 420);
+
+        // 2. Peek-a-Boo ("دالی!") Phase 1
+        setTimeout(() => {
+          AudioEngine.playSFX("peek");
+          if (peek) peek.classList.add("phase-peek");
+        }, 900);
+
+        // 3. Peek-a-Boo ("دالی!") Phase 2
+        setTimeout(() => {
+          AudioEngine.playSFX("daali");
+          if (peek) {
+            peek.classList.remove("phase-peek");
+            peek.classList.add("phase-pop");
+          }
+          launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 160);
+        }, 2050);
+
+        // 4. Transition smoothly to Screen 4 (Finale Prize Selection)
+        setTimeout(() => {
+          renderOperators();
+          showScreen("screen-prize");
+        }, 2900);
+      } else {
+        AudioEngine.playSFX("error");
+        const slots = document.getElementById("pin-slots");
+        const err = document.getElementById("pin-err");
+        if (slots) {
+          slots.classList.remove("animate-shake");
+          void slots.offsetWidth;
+          slots.classList.add("animate-shake");
+        }
+        if (err) {
+          err.textContent = `رمز اشتباه است! رمز صحیح: ${toFaDigits(CONFIG.VAULT_CODE)}`;
+          err.style.display = "block";
+        }
+        enteredPin = "";
+        syncPinSlots();
+      }
+    }
+
+    function handlePinDigit(digit) {
+      if (isUnlocking || enteredPin.length >= 4) return;
+      enteredPin += digit;
+      AudioEngine.playSFX("keypad");
+      syncPinSlots();
+
+      const err = document.getElementById("pin-err");
+      if (err) err.style.display = "none";
+
+      if (enteredPin.length === 4) {
+        setTimeout(verifyVaultPin, 160);
+      }
+    }
+
+    document.getElementById("keypad-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || isUnlocking) return;
+
+      const key = btn.dataset.key;
+      const action = btn.dataset.action;
+
+      if (key !== undefined) {
+        handlePinDigit(key);
+      } else if (action === "backspace") {
+        if (enteredPin.length > 0) {
+          enteredPin = enteredPin.slice(0, -1);
+          AudioEngine.playSFX("click");
+          syncPinSlots();
+        }
+      } else if (action === "unlock") {
+        verifyVaultPin();
+      }
+    });
+
+    // Physical keyboard support (Persian & English digits, Backspace, Enter)
+    window.addEventListener("keydown", (e) => {
+      const chestActive = document.getElementById("screen-chest").classList.contains("active");
+      if (!chestActive || isUnlocking) return;
+
+      const normalized = normalizeKeyDigit(e.key);
+      if (normalized !== null) {
+        handlePinDigit(normalized);
+      } else if (e.key === "Backspace") {
+        if (enteredPin.length > 0) {
+          enteredPin = enteredPin.slice(0, -1);
+          AudioEngine.playSFX("click");
+          syncPinSlots();
+        }
+      } else if (e.key === "Enter") {
+        verifyVaultPin();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * SCREEN 4: SINGLE-OPERATOR REWARD SELECTION (FINALE)
+     * =========================================================================
+     */
+    let chosenOpId = null;
+
+    function renderOperators() {
+      chosenOpId = null;
+      const stack = document.getElementById("operators-stack");
+      stack.innerHTML = CONFIG.OPERATORS.map((op) => `
+        <div id="op-card-${op.id}" class="op-card ${op.cssClass}">
+          <div class="op-header">
+            <span class="op-badge">📶 ${op.name}</span>
+            <span class="op-tag">کارت شارژ فینال</span>
+          </div>
+          <div id="op-body-${op.id}">
+            <button type="button" class="btn-3d-gold" onclick="selectOperator('${op.id}', this)">
+              <span>انتخاب و نمایش رمز</span>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.selectOperator = function (opId, btn) {
+      if (chosenOpId !== null) return;
+      chosenOpId = opId;
+
+      const selectedOp = CONFIG.OPERATORS.find((o) => o.id === opId);
+      if (!selectedOp) return;
+
+      AudioEngine.playSFX("fanfare");
+      const rect = btn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 110);
+
+      const notice = document.getElementById("choose-notice");
+      if (notice) {
+        notice.textContent = `✅ اپراتور ${selectedOp.name} انتخاب شد!`;
+        notice.style.borderColor = "#34d399";
+        notice.style.color = "#a7f3d0";
+      }
+
+      CONFIG.OPERATORS.forEach((op) => {
+        const card = document.getElementById(`op-card-${op.id}`);
+        const body = document.getElementById(`op-body-${op.id}`);
+        if (!card || !body) return;
+
+        if (op.id === opId) {
+          card.classList.add("chosen");
+          body.innerHTML = `
+            <div class="ussd-box" dir="ltr">${op.code}</div>
+            <button type="button" class="btn-3d-gold" onclick="copyOperatorCode('${op.code}', this)">
+              <span>کپی فوری کد شارژ 📋</span>
+            </button>
+          `;
+        } else {
+          card.classList.add("locked-out");
+          body.innerHTML = `
+            <button type="button" class="btn-3d-gold" disabled style="opacity:0.4;">
+              <span>🔒 قفل شد</span>
+            </button>
+          `;
+          const overlay = document.createElement("div");
+          overlay.className = "op-lock-overlay";
+          overlay.innerHTML = `
+            <span style="font-size:1.45rem;">🔒</span>
+            <span class="op-lock-badge">🔒 قفل شد</span>
+          `;
+          card.appendChild(overlay);
+        }
+      });
+    };
+
+    window.copyOperatorCode = function (code, btn) {
+      copyTextToClipboard(code);
+      AudioEngine.playSFX("copy");
+
+      if (btn) {
+        btn.classList.add("btn-copied");
+        btn.innerHTML = "<span>کپی شد! سریع در شماره‌گیر بچسبانید ✓</span>";
+      }
+
+      showToast("کپی شد! سریع در شماره‌گیر بچسبانید ✓");
+      const rect = btn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 100);
+    };
+
+    /**
+     * =========================================================================
+     * BOOTSTRAP ON WINDOW LOAD (Fresh start every load)
+     * =========================================================================
+     */
+    window.addEventListener("resize", () => {
+      resizeBg();
+      resizeConfetti();
+      if (BalanceGame.running) BalanceGame.resize();
+    });
+
+    window.onload = function () {
+      resizeBg();
+      resizeConfetti();
+      initBgParticles();
+      animateBg();
+      initIntroCountdown();
+    };
+  </script>
+</body>
+</html>
