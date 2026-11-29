@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مسابقه بزرگ میلاد کوثر - مرحله دوم</title>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (100% Offline Vanilla CSS - Zero External CDNs)
+       ========================================================================= */
+    :root {
+      --emerald-950: #041f18;
+      --emerald-900: #062b22;
+      --emerald-800: #0a362a;
+      --emerald-700: #0f4d3c;
+      --gold-100: #fff8e1;
+      --gold-300: #f9e29c;
+      --gold-500: #d4af37;
+      --gold-700: #9a7416;
+      --gold-900: #5c4205;
+      --irancell-yellow: #ffcc00;
+      --irancell-amber: #f59e0b;
+      --irancell-charcoal: #18181b;
+      --pearl: #faf6eb;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Vazirmatn', 'IRANSans', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--emerald-800) 0%, var(--emerald-900) 45%, var(--emerald-950) 100%);
+      color: var(--pearl);
+      line-height: 1.65;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       CANVAS LAYERS & VOLUMETRIC RAYS
+       ========================================================================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .ambient-rays {
+      position: fixed;
+      top: -18vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150vw;
+      height: 85vh;
+      z-index: 1;
+      pointer-events: none;
+      background: conic-gradient(
+        from 180deg at 50% 0%,
+        transparent 0deg,
+        rgba(249, 226, 156, 0.08) 14deg,
+        transparent 28deg,
+        rgba(255, 204, 0, 0.06) 44deg,
+        transparent 58deg,
+        rgba(212, 175, 55, 0.09) 74deg,
+        transparent 92deg
+      );
+      filter: blur(22px);
+      animation: raysPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes raysPulse {
+      0% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* =========================================================================
+       FLOATING AUDIO TOGGLE
+       ========================================================================= */
+    .audio-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 70;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(4, 31, 24, 0.88);
+      border: 1px solid rgba(249, 226, 156, 0.45);
+      border-bottom: 3px solid var(--gold-700);
+      color: var(--gold-300);
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    .audio-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* =========================================================================
+       MAIN SHELL & 3D VIEW TRANSITIONS
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      perspective: 1100px;
+    }
+
+    .view-enter {
+      animation: viewFadeIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(18px) rotateX(-6deg) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+    }
+
+    /* =========================================================================
+       GLASSMORPHIC 3D CARDS & TYPOGRAPHY
+       ========================================================================= */
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(10, 54, 42, 0.85) 0%, rgba(4, 31, 24, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(249, 226, 156, 0.34);
+      border-bottom: 4px solid rgba(154, 116, 22, 0.82);
+      border-radius: 26px;
+      padding: 22px 18px;
+      box-shadow:
+        0 22px 42px -14px rgba(0, 0, 0, 0.72),
+        0 6px 0 -2px rgba(92, 66, 5, 0.4),
+        inset 0 1px 0 rgba(255, 248, 225, 0.26);
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 248, 225, 0.06) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      animation: cardShimmer 7.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes cardShimmer {
+      0%, 65% { left: -140%; }
+      100% { left: 165%; }
+    }
+
+    .title-gold {
+      font-weight: 900;
+      margin: 0;
+      background: linear-gradient(180deg, #fffdf2 0%, var(--gold-300) 38%, var(--gold-500) 72%, var(--gold-700) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(92, 66, 5, 0.85))
+              drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(4, 31, 24, 0.88);
+      border: 1px solid rgba(249, 226, 156, 0.45);
+      color: var(--gold-300);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =========================================================================
+       3D FLOATING HERO MEDALLION (REACTIVE TO TILT)
+       ========================================================================= */
+    .hero-stage {
+      perspective: 900px;
+      width: 158px;
+      height: 158px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .hero-medallion {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      animation: float3D 4.8s ease-in-out infinite;
+    }
+
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0) rotateX(7deg) rotateY(-7deg); }
+      50% { transform: translateY(-9px) rotateX(-5deg) rotateY(8deg); }
+    }
+
+    .medallion-outer {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      padding: 4px;
+      background: conic-gradient(from 0deg, var(--gold-700), var(--gold-100), var(--gold-500), var(--irancell-yellow), var(--gold-700), var(--gold-500), var(--gold-700));
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.72),
+        0 0 34px rgba(255, 204, 0, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.78);
+    }
+
+    .medallion-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #125c48 0%, var(--emerald-900) 60%, #02120e 100%);
+      border: 2px solid rgba(249, 226, 156, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.7);
+    }
+
+    .medallion-orbit {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 204, 0, 0.45);
+      transform: translateZ(-12px) rotateX(68deg);
+      animation: spinOrbit 15s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinOrbit {
+      from { transform: translateZ(-12px) rotateX(68deg) rotateZ(0deg); }
+      to { transform: translateZ(-12px) rotateX(68deg) rotateZ(360deg); }
+    }
+
+    /* =========================================================================
+       3D GOLD BUTTONS
+       ========================================================================= */
+    .btn-3d-gold {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 24%, var(--gold-500) 68%, #b38018 100%);
+      color: var(--emerald-950);
+      font-size: 1.04rem;
+      font-weight: 900;
+      border: 1px solid var(--gold-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 6px 0 #7a510c,
+        0 14px 26px rgba(0, 0, 0, 0.6),
+        0 0 24px rgba(212, 175, 55, 0.4),
+        inset 0 2px 2px rgba(255, 255, 255, 0.85);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.18s ease;
+    }
+
+    .btn-3d-gold::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: btnSheen 3.4s ease-in-out infinite;
+    }
+
+    @keyframes btnSheen {
+      0%, 55% { left: -120%; }
+      100% { left: 165%; }
+    }
+
+    .btn-3d-gold:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-3d-gold:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #7a510c, 0 6px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-3d-gold.copied-state {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+      color: #022c22;
+      border-color: #a7f3d0;
+      box-shadow:
+        0 6px 0 #065f46,
+        0 14px 26px rgba(16, 185, 129, 0.45),
+        inset 0 2px 2px rgba(255, 255, 255, 0.75);
+    }
+
+    /* =========================================================================
+       QUIZ OPTIONS
+       ========================================================================= */
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(10, 54, 42, 0.92) 0%, rgba(4, 29, 22, 0.96) 100%);
+      border: 1px solid rgba(249, 226, 156, 0.3);
+      border-bottom: 4px solid rgba(154, 116, 22, 0.58);
+      color: var(--pearl);
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.65);
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: linear-gradient(160deg, rgba(212, 175, 55, 0.2) 0%, rgba(10, 54, 42, 0.96) 100%);
+      border-color: var(--gold-300);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.35) 0%, rgba(4, 47, 36, 0.96) 100%);
+      border-color: var(--success);
+      border-bottom-color: #059669;
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.45);
+    }
+
+    .option-btn.wrong {
+      background: linear-gradient(160deg, rgba(239, 68, 68, 0.38) 0%, rgba(69, 10, 10, 0.95) 100%);
+      border-color: var(--danger);
+      border-bottom-color: #b91c1c;
+      box-shadow: 0 0 28px rgba(248, 113, 113, 0.5);
+    }
+
+    .opt-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(249, 226, 156, 0.16);
+      border: 1px solid rgba(249, 226, 156, 0.4);
+      color: var(--gold-300);
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       FULL-SCREEN OVERLAYS (SUCCESS POPUP & LOCKOUT)
+       ========================================================================= */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 16, 12, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeOverlay 0.35s ease forwards;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .overlay-modal {
+      width: 100%;
+      max-width: 390px;
+      animation: popModal 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popModal {
+      from { opacity: 0; transform: scale(0.84) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================================
+       3D IRANCELL TREASURE CHEST, PLAQUE & "دالی!" (PEEK-A-BOO)
+       ========================================================================= */
+    .irancell-plaque {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--irancell-yellow) 0%, #eab308 100%);
+      border: 2px solid #27272a;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 204, 0, 0.35);
+      margin-bottom: 10px;
+      color: var(--irancell-charcoal);
+    }
+
+    .chest-theater {
+      position: relative;
+      width: 100%;
+      min-height: 225px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 16px;
+    }
+
+    .chest-wrap {
+      position: relative;
+      width: 220px;
+      height: 185px;
+      margin: 0 auto;
+      z-index: 10;
+    }
+
+    .chest-aura {
+      position: absolute;
+      inset: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 204, 0, 0.78) 0%, rgba(212, 175, 55, 0.28) 45%, transparent 72%);
+      opacity: 0;
+      transform: scale(0.45);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .chest-opened .chest-aura {
+      opacity: 1;
+      transform: scale(1.26);
+      animation: auraPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(1.18); opacity: 0.85; }
+      50% { transform: scale(1.34); opacity: 1; }
+    }
+
+    .chest-lid {
+      transform-origin: 110px 82px;
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chest-opened .chest-lid {
+      transform: translateY(-26px) rotate(-22deg) scale(1.03);
+    }
+
+    .chest-lock {
+      transform-origin: 110px 96px;
+      transition: opacity 0.35s ease, transform 0.45s ease;
+    }
+
+    .chest-unlocking .chest-lock {
+      animation: lockSnap 0.45s ease forwards;
+    }
+
+    .chest-opened .chest-lock {
+      opacity: 0;
+      transform: translateY(18px) scale(0.5);
+    }
+
+    @keyframes lockSnap {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      55% { transform: rotate(12deg) scale(1.12); }
+      100% { transform: translateY(16px) scale(0.4); opacity: 0; }
+    }
+
+    .chest-rays {
+      opacity: 0;
+      transform: scaleY(0.15);
+      transform-origin: 110px 90px;
+      transition: opacity 0.6s ease 0.2s, transform 0.65s ease 0.15s;
+    }
+
+    .chest-opened .chest-rays {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    /* Playful "دالی!" (Peek-a-Boo) Irancell Card */
+    .peekaboo-card {
+      position: absolute;
+      left: 50%;
+      bottom: 62px;
+      width: 215px;
+      transform: translateX(-50%) translateY(40px) scale(0.55);
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--irancell-yellow) 0%, #eab308 55%, #18181b 100%);
+      border: 2px solid var(--gold-100);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 204, 0, 0.55);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .peekaboo-card.phase-peek {
+      opacity: 1;
+      z-index: 12;
+      animation: peekCreep 1.15s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes peekCreep {
+      0%   { transform: translateX(-50%) translateY(36px) scale(0.6) rotate(0deg); opacity: 0; }
+      35%  { transform: translateX(-50%) translateY(-18px) scale(0.76) rotate(-4deg); opacity: 1; }
+      68%  { transform: translateX(-50%) translateY(-28px) scale(0.8) rotate(4deg); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(-14px) scale(0.76) rotate(0deg); opacity: 1; }
+    }
+
+    .peekaboo-card.phase-pop {
+      opacity: 1;
+      z-index: 30;
+      animation: popDaali 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popDaali {
+      0%   { transform: translateX(-50%) translateY(-14px) scale(0.76) rotate(0deg); }
+      45%  { transform: translateX(-50%) translateY(-112px) scale(1.12) rotate(-2deg); }
+      75%  { transform: translateX(-50%) translateY(-94px) scale(0.98) rotate(1deg); }
+      100% { transform: translateX(-50%) translateY(-100px) scale(1.04) rotate(0deg); }
+    }
+
+    /* =========================================================================
+       3D KEYPAD & PIN SLOTS
+       ========================================================================= */
+    .pin-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .pin-slot {
+      width: 50px;
+      height: 54px;
+      border-radius: 14px;
+      background: rgba(4, 23, 18, 0.92);
+      border: 1.5px solid rgba(212, 175, 55, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--gold-300);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.65);
+      transition: all 0.18s ease;
+    }
+
+    .pin-slot.filled {
+      border-color: var(--irancell-yellow);
+      color: var(--irancell-yellow);
+      box-shadow: 0 0 16px rgba(255, 204, 0, 0.38), inset 0 2px 8px rgba(255, 204, 0, 0.16);
+      transform: scale(1.05);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      max-width: 265px;
+      margin: 0 auto;
+    }
+
+    .keypad-btn {
+      padding: 12px 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(16, 74, 58, 0.92) 0%, rgba(4, 28, 22, 0.96) 100%);
+      border: 1px solid rgba(249, 226, 156, 0.3);
+      border-bottom: 4px solid rgba(154, 116, 22, 0.7);
+      color: var(--gold-100);
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+
+    .keypad-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    .keypad-btn.action-key {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold-300);
+    }
+
+    /* =========================================================================
+       FINAL IRANCELL REWARD CARD & RESPONSIVE USSD CODE BOX
+       ========================================================================= */
+    .irancell-prize-card {
+      margin-top: 10px;
+      padding: 22px 14px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 204, 0, 0.24) 0%, rgba(24, 24, 27, 0.96) 52%, rgba(4, 31, 24, 0.95) 100%);
+      border: 2px solid var(--irancell-yellow);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.68), 0 0 28px rgba(255, 204, 0, 0.28);
+      animation: prizePop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes prizePop {
+      from { opacity: 0; transform: scale(0.82) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ussd-box {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.82rem, 3.6vw, 1.15rem);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 15px 10px;
+      border-radius: 16px;
+      background: rgba(12, 12, 14, 0.85);
+      border: 1.5px solid rgba(255, 204, 0, 0.65);
+      color: var(--irancell-yellow);
+      font-weight: 900;
+      text-align: center;
+      user-select: all;
+      -webkit-user-select: all;
+      margin: 14px 0 18px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* =========================================================================
+       UTILITIES, SHAKE & TOAST
+       ========================================================================= */
+    .animate-shake {
+      animation: shakeHard 0.45s ease-in-out;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: rgba(4, 31, 24, 0.96);
+      border: 1.5px solid var(--success);
+      color: #a7f3d0;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .text-center { text-align: center; }
+    .flex-col-gap { display: flex; flex-direction: column; gap: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Native HTML5 Canvas: 3D-Projected Golden 8-Point Stars & Particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Ambient Volumetric Light Rays -->
+  <div class="ambient-rays"></div>
+
+  <!-- Native HTML5 Canvas: Golden & Yellow Confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Mute / Unmute Button -->
+  <button id="audio-toggle" class="audio-btn" type="button" aria-label="تغییر وضعیت صدا" title="قطع / وصل صدا">
+    🔊
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">کپی شد! سریع در شماره‌گیر بچسبانید ✓</div>
+
+  <!-- Main Container -->
+  <main id="app" class="app-shell"></main>
+
+  <!-- Overlay Mount (Success Popup / Permanent Lockout) -->
+  <div id="overlay-root"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * تنظیمات اصلی مرحله دوم (CONFIG)
+     *
+     * نکته برای تست مدیر مسابقه:
+     * اگر حالت باخت را تست کردید و صفحه قفل شد، در کنسول مرورگر (F12) بزنید:
+     *   localStorage.removeItem(CONFIG.STORAGE_LOST_KEY)
+     * =========================================================================
+     */
+    const CONFIG = {
+      STAGE_NUMBER: 2,
+      STORAGE_LOST_KEY: 'milad_kowsar_stage2_lost',
+      OPERATOR_NAME: 'ایرانسل',
+      LOCK_CODE: '2540',
+      RECHARGE_CODE: '*141*2835468734891117#',
+      QUESTION: 'لقب «اُمّ ابیها» (مادر پدرش) از سوی چه کسی به حضرت فاطمه زهرا (س) عطا شد؟',
+      OPTIONS: [
+        'امام علی (ع)',
+        'پیامبر اکرم (ص)',
+        'حضرت خدیجه (س)',
+        'امام حسن مجتبی (ع)'
+      ],
+      CORRECT_INDEX: 1
+    };
+
+    /**
+     * =========================================================================
+     * SAFE LOCALSTORAGE (ONLY SAVES LOST STATE — NEVER SAVES WIN/COPY STATE)
+     * =========================================================================
+     */
+    function isLockedOut() {
+      try {
+        return window.localStorage.getItem(CONFIG.STORAGE_LOST_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setLockedOut() {
+      try {
+        window.localStorage.setItem(CONFIG.STORAGE_LOST_KEY, '1');
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * WEB AUDIO API ENGINE (Gentle Melodic Background Music + Tactile SFX)
+     * =========================================================================
+     */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      musicStarted: false,
+      masterGain: null,
+      step: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(1, this.ctx.currentTime);
+            this.masterGain.connect(this.ctx.destination);
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        const btn = document.getElementById('audio-toggle');
+        if (btn) btn.textContent = this.muted ? '🔇' : '🔊';
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.08);
+        }
+        if (!this.muted) {
+          this.init();
+          this.playSFX('click');
+        }
+      },
+
+      startAmbientMusic() {
+        if (this.musicStarted) return;
+        this.init();
+        if (!this.ctx || !this.masterGain) return;
+        this.musicStarted = true;
+
+        // Smooth fade-in bus for background melody
+        const musicBus = this.ctx.createGain();
+        musicBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        musicBus.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 2.2);
+        musicBus.connect(this.masterGain);
+
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        const pattern = [0, 2, 3, 5, 4, 3, 2, 1, 0, 3, 5, 7, 5, 4, 2, 0];
+
+        const tick = () => {
+          if (!this.muted && this.ctx && this.ctx.state === 'running') {
+            const now = this.ctx.currentTime;
+            const freq = scale[pattern[this.step % pattern.length]];
+
+            // Soft plucked harp voice
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.03, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+            osc.connect(gain);
+            gain.connect(musicBus);
+            osc.start(now);
+            osc.stop(now + 1.2);
+
+            // Warm pad every 4 notes
+            if (this.step % 4 === 0) {
+              const pad = this.ctx.createOscillator();
+              const padGain = this.ctx.createGain();
+              pad.type = 'sine';
+              pad.frequency.setValueAtTime(freq * 0.5, now);
+              padGain.gain.setValueAtTime(0.0001, now);
+              padGain.gain.linearRampToValueAtTime(0.022, now + 0.5);
+              padGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+              pad.connect(padGain);
+              padGain.connect(musicBus);
+              pad.start(now);
+              pad.stop(now + 2.9);
+            }
+          }
+          this.step++;
+        };
+
+        tick();
+        setInterval(tick, 720);
+      },
+
+      playSFX(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx || !this.masterGain) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const dest = this.masterGain;
+
+          if (type === 'click') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'keypad') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(540 + Math.random() * 140, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.075);
+          } else if (type === 'correct') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.08);
+              gain.gain.setValueAtTime(0.001, now + i * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.13, now + i * 0.08 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.08);
+              osc.stop(now + i * 0.08 + 0.38);
+            });
+          } else if (type === 'lose') {
+            [330, 270, 210, 148].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(f, now + i * 0.15);
+              osc.frequency.exponentialRampToValueAtTime(f * 0.88, now + i * 0.15 + 0.22);
+              gain.gain.setValueAtTime(0.001, now + i * 0.15);
+              gain.gain.exponentialRampToValueAtTime(0.095, now + i * 0.15 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.24);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.15);
+              osc.stop(now + i * 0.15 + 0.26);
+            });
+          } else if (type === 'pinError') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(175, now);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'unlock') {
+            [880, 1174.66, 1567.98].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.06);
+              gain.gain.setValueAtTime(0.11, now + i * 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + i * 0.06);
+              osc.stop(now + i * 0.06 + 0.3);
+            });
+          } else if (type === 'peek') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.65);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.085, now + 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now);
+            osc.stop(now + 0.75);
+          } else if (type === 'daali') {
+            const pop = this.ctx.createOscillator();
+            const popGain = this.ctx.createGain();
+            pop.type = 'sine';
+            pop.frequency.setValueAtTime(420, now);
+            pop.frequency.exponentialRampToValueAtTime(1280, now + 0.1);
+            popGain.gain.setValueAtTime(0.16, now);
+            popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            pop.connect(popGain);
+            popGain.connect(dest);
+            pop.start(now);
+            pop.stop(now + 0.15);
+
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + 0.08 + i * 0.075);
+              gain.gain.setValueAtTime(0.001, now + 0.08 + i * 0.075);
+              gain.gain.exponentialRampToValueAtTime(0.14, now + 0.08 + i * 0.075 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08 + i * 0.075 + 0.45);
+              osc.connect(gain);
+              gain.connect(dest);
+              osc.start(now + 0.08 + i * 0.075);
+              osc.stop(now + 0.08 + i * 0.075 + 0.48);
+            });
+          }
+        } catch (e) {}
+      }
+    };
+
+    document.getElementById('audio-toggle').addEventListener('click', () => SoundEngine.toggleMute());
+
+    /**
+     * =========================================================================
+     * NATIVE 3D-PROJECTED 8-POINT ISLAMIC STARS & GLOWING PARTICLES
+     * =========================================================================
+     */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW = 0, bgH = 0;
+    let pointerX = 0, pointerY = 0, smoothX = 0, smoothY = 0;
+    const bgParticles = [];
+
+    function resizeBg() {
+      bgW = bgCanvas.width = window.innerWidth;
+      bgH = bgCanvas.height = window.innerHeight;
+    }
+
+    function createBgParticle(randomZ) {
+      const types = ['star', 'orb', 'dust', 'dust'];
+      return {
+        x: (Math.random() - 0.5) * bgW * 1.8,
+        y: (Math.random() - 0.5) * bgH * 1.8,
+        z: randomZ ? Math.random() * 850 + 80 : 920,
+        vz: Math.random() * 0.45 + 0.2,
+        vy: -(Math.random() * 0.16 + 0.05),
+        size: Math.random() * 4.5 + 2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.015,
+        type: types[Math.floor(Math.random() * types.length)],
+        alpha: Math.random() * 0.55 + 0.22
+      };
+    }
+
+    function initBgParticles() {
+      bgParticles.length = 0;
+      for (let i = 0; i < 65; i++) bgParticles.push(createBgParticle(true));
+    }
+
+    function draw8PointStar(ctx, x, y, r, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      const spikes = 8;
+      const inner = r * 0.44;
+      for (let i = 0; i < spikes * 2; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const ang = (i * Math.PI) / spikes;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      smoothX += (pointerX - smoothX) * 0.06;
+      smoothY += (pointerY - smoothY) * 0.06;
+
+      const fov = 360;
+      for (let i = 0; i < bgParticles.length; i++) {
+        const p = bgParticles[i];
+        p.z -= p.vz;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        if (p.z < 30 || p.y < -bgH) {
+          bgParticles[i] = createBgParticle(false);
+          continue;
+        }
+
+        const scale = fov / (fov + p.z);
+        const sx = bgW / 2 + (p.x + smoothX * 85) * scale;
+        const sy = bgH / 2 + (p.y + smoothY * 65) * scale;
+        const r = Math.max(0.8, p.size * scale * 2.1);
+        const a = Math.min(1, p.alpha * scale * 1.65);
+
+        if (p.type === 'star') {
+          bgCtx.fillStyle = `rgba(249, 226, 156, ${a})`;
+          draw8PointStar(bgCtx, sx, sy, r * 1.4, p.rot);
+        } else if (p.type === 'orb') {
+          const grad = bgCtx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.3);
+          grad.addColorStop(0, `rgba(255, 248, 225, ${a})`);
+          grad.addColorStop(0.45, `rgba(255, 204, 0, ${a * 0.45})`);
+          grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+          bgCtx.fillStyle = grad;
+          bgCtx.beginPath();
+          bgCtx.arc(sx, sy, r * 2.3, 0, Math.PI * 2);
+          bgCtx.fill();
+        } else {
+          bgCtx.fillStyle = `rgba(249, 226, 156, ${a * 0.8})`;
+          bgCtx.beginPath();
+          bgCtx.arc(sx, sy, r * 0.72, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+
+    function updatePointerTilt(clientX, clientY) {
+      pointerX = (clientX / window.innerWidth) * 2 - 1;
+      pointerY = (clientY / window.innerHeight) * 2 - 1;
+
+      const medallion = document.getElementById('hero-medallion');
+      if (medallion) {
+        medallion.style.animation = 'none';
+        medallion.style.transform = `rotateX(${-pointerY * 15}deg) rotateY(${pointerX * 16}deg)`;
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => updatePointerTilt(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        updatePointerTilt(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    /**
+     * =========================================================================
+     * GOLDEN & IRANCELL YELLOW CONFETTI ENGINE
+     * =========================================================================
+     */
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confetti = [];
+    let confRunning = false;
+
+    function resizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(x, y, count = 90) {
+      const colors = ['#fff8e1', '#f9e29c', '#ffcc00', '#d4af37', '#34d399', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 10 + 3;
+        confetti.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+      if (!confRunning) {
+        confRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      confetti = confetti.filter((p) => p.life > 0.02);
+
+      for (const p of confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24;
+        p.rot += p.vRot;
+        p.life -= 0.013;
+
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate((p.rot * Math.PI) / 180);
+        confCtx.globalAlpha = Math.max(0, p.life);
+        confCtx.fillStyle = p.color;
+        confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+        confCtx.restore();
+      }
+
+      if (confetti.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confRunning = false;
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * TOAST HELPER
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /**
+     * =========================================================================
+     * 3D IRANCELL TREASURE CHEST SVG & PEEK-A-BOO ("دالی!") CARD
+     * =========================================================================
+     */
+    function getChestTheaterHTML() {
+      return `
+        <div class="chest-theater">
+          <!-- Prominent Irancell Yellow-Gold & Charcoal Plaque BEFORE Opening -->
+          <div class="irancell-plaque">
+            <span style="font-size:0.88rem;font-weight:900;">📶 کارت شارژ ${CONFIG.OPERATOR_NAME}</span>
+            <span style="font-size:0.72rem;font-weight:800;opacity:0.85;">رمز شارژ ${CONFIG.OPERATOR_NAME}</span>
+          </div>
+
+          <!-- Peek-a-Boo ("دالی!") Emerging Irancell Card -->
+          <div id="peekaboo-card" class="peekaboo-card">
+            <div style="font-size:0.8rem;font-weight:900;color:#18181b;margin-bottom:3px;">🎉 دالی!</div>
+            <div style="font-size:0.88rem;font-weight:900;color:#fff8e1;text-shadow:0 1px 4px rgba(0,0,0,0.6);">رمز شارژ ${CONFIG.OPERATOR_NAME}</div>
+          </div>
+
+          <!-- 3D Chest Visual -->
+          <div id="chest-visual" class="chest-wrap">
+            <div class="chest-aura"></div>
+            <svg viewBox="0 0 220 185" style="width:100%;height:100%;filter:drop-shadow(0 18px 22px rgba(0,0,0,0.65));">
+              <defs>
+                <linearGradient id="cWood" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0f4d3c"/>
+                  <stop offset="55%" stop-color="#062b22"/>
+                  <stop offset="100%" stop-color="#02140f"/>
+                </linearGradient>
+                <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff8e1"/>
+                  <stop offset="40%" stop-color="#f9e29c"/>
+                  <stop offset="75%" stop-color="#d4af37"/>
+                  <stop offset="100%" stop-color="#8c640c"/>
+                </linearGradient>
+                <linearGradient id="cBeam" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#ffcc00" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#f9e29c" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Radiant Golden Light Rays on Open -->
+              <g class="chest-rays">
+                <polygon points="48,90 172,90 206,8 14,8" fill="url(#cBeam)" opacity="0.65"/>
+                <circle cx="72" cy="30" r="3.5" fill="#fff8e1"/>
+                <circle cx="110" cy="14" r="4.5" fill="#ffcc00"/>
+                <circle cx="148" cy="28" r="3" fill="#f9e29c"/>
+              </g>
+
+              <!-- Chest Base -->
+              <rect x="30" y="84" width="160" height="78" rx="14" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="4.5"/>
+              <rect x="54" y="86" width="14" height="74" fill="url(#cGold)" opacity="0.92"/>
+              <rect x="152" y="86" width="14" height="74" fill="url(#cGold)" opacity="0.92"/>
+              <circle cx="42" cy="148" r="3.5" fill="#ffcc00"/>
+              <circle cx="178" cy="148" r="3.5" fill="#ffcc00"/>
+
+              <!-- Chest Lid -->
+              <g class="chest-lid">
+                <path d="M26 86 C26 42, 194 42, 194 86 Z" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="4.5"/>
+                <path d="M54 55 L68 55 L68 84 L54 84 Z" fill="url(#cGold)" opacity="0.92"/>
+                <path d="M152 55 L166 55 L166 84 L152 84 Z" fill="url(#cGold)" opacity="0.92"/>
+                <rect x="23" y="78" width="174" height="11" rx="5" fill="url(#cGold)"/>
+              </g>
+
+              <!-- Glowing Golden Padlock -->
+              <g class="chest-lock">
+                <path d="M97 80 V69 C97 60, 123 60, 123 69 V80" fill="none" stroke="url(#cGold)" stroke-width="5.2" stroke-linecap="round"/>
+                <rect x="90" y="78" width="40" height="40" rx="10" fill="url(#cGold)" stroke="#041f18" stroke-width="2.5"/>
+                <circle cx="110" cy="94" r="5" fill="#041f18"/>
+                <rect x="107.5" y="97" width="5" height="10" rx="2" fill="#041f18"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * APPLICATION ROUTER & VIEWS
+     * =========================================================================
+     */
+    const app = document.getElementById('app');
+    const overlayRoot = document.getElementById('overlay-root');
+    let enteredPin = '';
+    let isUnlocking = false;
+
+    function clearOverlay() {
+      overlayRoot.innerHTML = '';
+    }
+
+    function render(view) {
+      clearOverlay();
+      app.classList.remove('view-enter');
+      void app.offsetWidth;
+      app.classList.add('view-enter');
+
+      if (view === 'entry') app.innerHTML = renderEntryScreen();
+      else if (view === 'quiz') app.innerHTML = renderQuizScreen();
+      else if (view === 'chest') app.innerHTML = renderChestScreen();
+      else if (view === 'reward') app.innerHTML = renderRewardScreen();
+    }
+
+    /**
+     * SCREEN 1 — ENTRY SCREEN ("ورود به سوال دوم")
+     */
+    function renderEntryScreen() {
+      return `
+        <section class="glass-card text-center">
+          <div class="hero-stage">
+            <div id="hero-medallion" class="hero-medallion">
+              <div class="medallion-orbit"></div>
+              <div class="medallion-outer">
+                <div class="medallion-inner">
+                  <svg viewBox="0 0 110 100" style="width:78px;height:78px;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));">
+                    <defs>
+                      <linearGradient id="mGold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fff8e1"/>
+                        <stop offset="50%" stop-color="#f9e29c"/>
+                        <stop offset="100%" stop-color="#9a7416"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="55" cy="14" r="3" fill="#fff8e1"/>
+                    <circle cx="34" cy="22" r="2.2" fill="#ffcc00"/>
+                    <circle cx="76" cy="22" r="2.2" fill="#ffcc00"/>
+                    <rect x="18" y="48" width="74" height="38" rx="8" fill="#062b22" stroke="url(#mGold)" stroke-width="3.2"/>
+                    <path d="M16 50 C16 26, 94 26, 94 50 Z" fill="#0a362a" stroke="url(#mGold)" stroke-width="3.2"/>
+                    <rect x="14" y="45" width="82" height="7" rx="3" fill="url(#mGold)"/>
+                    <rect x="46" y="44" width="18" height="20" rx="4.5" fill="url(#mGold)" stroke="#041f18" stroke-width="1.8"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-badge" style="margin-bottom:10px;">
+            <span>✨</span>
+            <span>مرحله دوم</span>
+            <span>✨</span>
+          </div>
+
+          <h1 class="title-gold" style="font-size:1.85rem;line-height:1.35;">
+            مسابقه بزرگ میلاد کوثر
+          </h1>
+
+          <p style="font-size:0.8rem;color:#fde68a;font-weight:700;margin:10px 0 22px;opacity:0.95;">
+            طراحی شده توسط جبار غریب | کانال استوری مذهبی
+          </p>
+
+          <button type="button" class="btn-3d-gold" onclick="handleEnterStage2(this)">
+            <span>🚀</span>
+            <span>ورود به سوال دوم</span>
+          </button>
+        </section>
+      `;
+    }
+
+    window.handleEnterStage2 = function (btn) {
+      SoundEngine.startAmbientMusic();
+      SoundEngine.playSFX('click');
+
+      const rect = btn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 50);
+
+      setTimeout(() => {
+        if (isLockedOut()) {
+          showLockoutOverlay();
+        } else {
+          render('quiz');
+        }
+      }, 250);
+    };
+
+    /**
+     * SCREEN 2 — QUESTION SCREEN ("سوال ۲")
+     */
+    function renderQuizScreen() {
+      const nums = ['۱', '۲', '۳', '۴'];
+      return `
+        <div class="flex-col-gap">
+          <div class="text-center">
+            <span class="pill-badge" style="font-size:0.95rem;padding:7px 22px;">
+              سوال ۲
+            </span>
+          </div>
+
+          <section class="glass-card">
+            <div style="text-align:center;font-size:0.78rem;font-weight:700;color:#fde68a;background:rgba(249,226,156,0.12);border:1px solid rgba(249,226,156,0.3);border-radius:12px;padding:8px 12px;margin-bottom:16px;">
+              ⚠️ توجه: فقط یک بار فرصت پاسخ‌گویی دارید!
+            </div>
+
+            <h2 style="font-size:1.04rem;font-weight:800;line-height:1.85;margin:0 0 18px;color:#fff8e1;">
+              ${CONFIG.QUESTION}
+            </h2>
+
+            <div id="options-list" class="flex-col-gap">
+              ${CONFIG.OPTIONS.map((opt, idx) => `
+                <button type="button" class="option-btn" onclick="handleAnswer(${idx}, this)">
+                  <span class="opt-num">${nums[idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    window.handleAnswer = function (idx, btn) {
+      const allBtns = document.querySelectorAll('#options-list button');
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (idx === CONFIG.CORRECT_INDEX) {
+        btn.classList.add('correct');
+        SoundEngine.playSFX('correct');
+
+        const rect = btn.getBoundingClientRect();
+        launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 85);
+
+        setTimeout(() => {
+          showSuccessPopup();
+        }, 520);
+      } else {
+        btn.classList.add('wrong');
+        SoundEngine.playSFX('lose');
+        setLockedOut();
+
+        app.classList.add('animate-shake');
+        setTimeout(() => {
+          app.classList.remove('animate-shake');
+          showLockoutOverlay();
+        }, 650);
+      }
+    };
+
+    /**
+     * PERMANENT LOCKOUT OVERLAY (WRONG ANSWER)
+     */
+    function showLockoutOverlay() {
+      overlayRoot.innerHTML = `
+        <div class="overlay-backdrop">
+          <div class="overlay-modal glass-card text-center" style="border-color:rgba(248,113,113,0.55);">
+            <div style="width:76px;height:76px;margin:0 auto 14px;border-radius:22px;background:rgba(239,68,68,0.18);border:1.5px solid rgba(248,113,113,0.55);display:flex;align-items:center;justify-content:center;font-size:2.2rem;">
+              🔒
+            </div>
+            <h2 style="font-size:1.35rem;font-weight:900;color:#fca5a5;margin:0 0 10px;">
+              متأسفانه پاسخ اشتباه بود!
+            </h2>
+            <p style="font-size:0.9rem;color:rgba(250,246,235,0.9);margin:0 0 18px;line-height:1.8;">
+              فرصت تک‌باره شما در این مرحله به پایان رسید و این صفحه برای شما بسته شد.
+            </p>
+            <div style="padding:11px 14px;border-radius:14px;background:rgba(0,0,0,0.38);border:1px solid rgba(248,113,113,0.3);font-size:0.78rem;color:#fecaca;">
+              دسترسی به صندوقچه این مرحله قفل شده است.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * GOLDEN SUCCESS POPUP REVEALING 4-DIGIT LOCK CODE
+     */
+    function showSuccessPopup() {
+      overlayRoot.innerHTML = `
+        <div class="overlay-backdrop">
+          <div class="overlay-modal glass-card text-center" style="border-color:rgba(255,204,0,0.75);">
+            <div style="width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:rgba(16,185,129,0.2);border:1.5px solid #34d399;display:flex;align-items:center;justify-content:center;font-size:2rem;">
+              🎉
+            </div>
+
+            <h2 class="title-gold" style="font-size:1.5rem;margin-bottom:6px;">
+              آفرین! پاسخ درست بود
+            </h2>
+
+            <p style="font-size:0.84rem;color:rgba(250,246,235,0.88);margin:0 0 16px;">
+              رمز ۴ رقمی قفل صندوقچه جایزه شما:
+            </p>
+
+            <div style="padding:14px;border-radius:18px;background:rgba(4,23,18,0.92);border:1.5px solid rgba(255,204,0,0.65);margin-bottom:18px;box-shadow:0 0 22px rgba(255,204,0,0.2);">
+              <div dir="ltr" style="font-family:monospace;font-size:2.15rem;font-weight:900;letter-spacing:0.4em;color:#ffcc00;">
+                ${CONFIG.LOCK_CODE}
+              </div>
+            </div>
+
+            <button type="button" class="btn-3d-gold" onclick="goToChest()">
+              <span>🎁</span>
+              <span>رفتن به صندوقچه جایزه</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.goToChest = function () {
+      SoundEngine.playSFX('click');
+      enteredPin = '';
+      isUnlocking = false;
+      render('chest');
+    };
+
+    /**
+     * SCREEN 3 — 3D IRANCELL TREASURE CHEST & KEYPAD
+     */
+    function renderChestScreen() {
+      return `
+        <section class="glass-card text-center">
+          <!-- Lock Code Reminder Badge -->
+          <div class="pill-badge" style="margin-bottom:8px;border-color:rgba(255,204,0,0.55);color:#ffcc00;">
+            <span>🔑 رمز قفل شما:</span>
+            <strong dir="ltr" style="font-family:monospace;font-size:0.98rem;letter-spacing:0.15em;">${CONFIG.LOCK_CODE}</strong>
+          </div>
+
+          <!-- 3D Chest with Irancell Plaque & Peek-a-Boo Card -->
+          ${getChestTheaterHTML()}
+
+          <!-- Interactive 3D Numeric Keypad -->
+          <div id="keypad-wrap" style="transition:opacity 0.4s ease;">
+            <div style="font-size:0.78rem;color:rgba(250,246,235,0.85);margin-top:4px;">
+              رمز ۴ رقمی را وارد کنید تا قفل صندوقچه باز شود:
+            </div>
+
+            <div id="pin-slots" dir="ltr" class="pin-slots">
+              <div class="pin-slot" id="slot-0"></div>
+              <div class="pin-slot" id="slot-1"></div>
+              <div class="pin-slot" id="slot-2"></div>
+              <div class="pin-slot" id="slot-3"></div>
+            </div>
+
+            <div id="pin-err" style="display:none;font-size:0.76rem;color:#fca5a5;font-weight:700;margin-bottom:10px;"></div>
+
+            <div dir="ltr" class="keypad-grid">
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `
+                <button type="button" class="keypad-btn" onclick="tapKey('${n}')">${n}</button>
+              `).join('')}
+              <button type="button" class="keypad-btn action-key" onclick="clearPin()">پاک</button>
+              <button type="button" class="keypad-btn" onclick="tapKey('0')">0</button>
+              <button type="button" class="keypad-btn action-key" onclick="backspacePin()">⌫</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function syncPinSlots() {
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        if (!slot) continue;
+        if (enteredPin[i]) {
+          slot.textContent = enteredPin[i];
+          slot.classList.add('filled');
+        } else {
+          slot.textContent = '';
+          slot.classList.remove('filled');
+        }
+      }
+    }
+
+    window.tapKey = function (digit) {
+      if (isUnlocking || enteredPin.length >= 4) return;
+      enteredPin += digit;
+      SoundEngine.playSFX('keypad');
+      syncPinSlots();
+
+      const err = document.getElementById('pin-err');
+      if (err) err.style.display = 'none';
+
+      if (enteredPin.length === 4) {
+        setTimeout(verifyChestPin, 120);
+      }
+    };
+
+    window.backspacePin = function () {
+      if (isUnlocking || !enteredPin.length) return;
+      enteredPin = enteredPin.slice(0, -1);
+      SoundEngine.playSFX('click');
+      syncPinSlots();
+    };
+
+    window.clearPin = function () {
+      if (isUnlocking) return;
+      enteredPin = '';
+      SoundEngine.playSFX('click');
+      syncPinSlots();
+    };
+
+    function verifyChestPin() {
+      if (isUnlocking) return;
+
+      if (enteredPin === CONFIG.LOCK_CODE) {
+        isUnlocking = true;
+
+        const chest = document.getElementById('chest-visual');
+        const peek = document.getElementById('peekaboo-card');
+        const keypad = document.getElementById('keypad-wrap');
+
+        // 1. Unlock metallic chime + padlock snap
+        SoundEngine.playSFX('unlock');
+        if (chest) chest.classList.add('chest-unlocking');
+        if (keypad) {
+          keypad.style.opacity = '0.18';
+          keypad.style.pointerEvents = 'none';
+        }
+
+        // 2. Lid opens with radiant golden light beam + confetti
+        setTimeout(() => {
+          if (chest) {
+            chest.classList.remove('chest-unlocking');
+            chest.classList.add('chest-opened');
+          }
+          launchConfetti(window.innerWidth / 2, window.innerHeight * 0.4, 75);
+        }, 420);
+
+        // 3. Peek-a-Boo Phase 1: Slowly peeks halfway out & wiggles
+        setTimeout(() => {
+          SoundEngine.playSFX('peek');
+          if (peek) peek.classList.add('phase-peek');
+        }, 900);
+
+        // 4. Peek-a-Boo Phase 2: Sudden "دالی!" pop-out + fanfare + confetti
+        setTimeout(() => {
+          SoundEngine.playSFX('daali');
+          if (peek) {
+            peek.classList.remove('phase-peek');
+            peek.classList.add('phase-pop');
+          }
+          launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 135);
+        }, 2050);
+
+        // 5. Transition cleanly to Final Irancell Reward Card
+        setTimeout(() => {
+          render('reward');
+        }, 2850);
+      } else {
+        SoundEngine.playSFX('pinError');
+        const slots = document.getElementById('pin-slots');
+        const err = document.getElementById('pin-err');
+        if (slots) {
+          slots.classList.remove('animate-shake');
+          void slots.offsetWidth;
+          slots.classList.add('animate-shake');
+        }
+        if (err) {
+          err.textContent = `رمز نادرست است! لطفاً رمز ${CONFIG.LOCK_CODE} را وارد کنید.`;
+          err.style.display = 'block';
+        }
+        enteredPin = '';
+        syncPinSlots();
+      }
+    }
+
+    /**
+     * SCREEN 4 — REVEALED IRANCELL RECHARGE CARD (CLEAN, NO EXTRA TEXT BELOW)
+     */
+    function renderRewardScreen() {
+      return `
+        <section class="glass-card text-center">
+          <div class="pill-badge" style="border-color:var(--irancell-yellow);color:var(--irancell-yellow);margin-bottom:8px;">
+            🎉 دالی! صندوقچه با موفقیت باز شد
+          </div>
+
+          <div class="irancell-prize-card">
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:var(--irancell-yellow);color:var(--irancell-charcoal);font-size:0.85rem;font-weight:900;box-shadow:0 4px 14px rgba(255,204,0,0.35);">
+              <span>📶</span>
+              <span>رمز شارژ ${CONFIG.OPERATOR_NAME}</span>
+            </div>
+
+            <div class="ussd-box" dir="ltr">${CONFIG.RECHARGE_CODE}</div>
+
+            <button id="copy-btn" type="button" class="btn-3d-gold" onclick="copyRewardCode(this)">
+              <span>📋</span>
+              <span>کپی رمز شارژ</span>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    window.copyRewardCode = function (btn) {
+      const code = CONFIG.RECHARGE_CODE;
+      SoundEngine.playSFX('correct');
+
+      // Primary reliable copy with textarea execCommand + Clipboard API fallback
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+
+      if (btn) {
+        btn.classList.add('copied-state');
+        btn.innerHTML = '<span>کپی شد! سریع در شماره‌گیر بچسبانید ✓</span>';
+      }
+
+      showToast('کپی شد! سریع در شماره‌گیر بچسبانید ✓');
+      const rect = btn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 95);
+    };
+
+    /**
+     * =========================================================================
+     * BOOTSTRAP ON LOAD (Fresh start every visit unless permanently locked out)
+     * =========================================================================
+     */
+    window.addEventListener('resize', () => {
+      resizeBg();
+      resizeConfetti();
+    });
+
+    window.onload = function () {
+      resizeBg();
+      resizeConfetti();
+      initBgParticles();
+      animateBg();
+
+      render('entry');
+      if (isLockedOut()) {
+        showLockoutOverlay();
+      }
+    };
+  </script>
+</body>
+</html>
